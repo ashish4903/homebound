@@ -19,12 +19,18 @@ describe('/api/feed relay', () => {
     const res = await handler(new Request('https://x/api/feed'), { fetchImpl: async () => new Response('down', { status: 503 }) });
     expect(res.status).toBe(502);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
-    expect(await res.json()).toEqual({ error: 'feed_unavailable' });
+    expect(await res.json()).toEqual({ error: 'feed_unavailable', upstream: 503 });
   });
 
   test('garbage from upstream is not passed on', async () => {
     const res = await handler(new Request('https://x/api/feed'), { fetchImpl: ok('<html>oops</html>') });
     expect(res.status).toBe(502);
+    expect((await res.json()).upstream).toBe('not_json');
+  });
+
+  test('network failure is reported as such', async () => {
+    const res = await handler(new Request('https://x/api/feed'), { fetchImpl: async () => { throw new TypeError('fetch failed'); } });
+    expect((await res.json()).upstream).toBe('network');
   });
 
   test('only GET is allowed', async () => {

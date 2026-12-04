@@ -14,10 +14,11 @@ export default async function handler(request, { fetchImpl = fetch } = {}) {
     const res = await fetchImpl(UPSTREAM, {
       headers: { Accept: 'application/json', 'User-Agent': 'Homebound (open-source PATH ETA app)' },
     });
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error('upstream status'), { upstream: res.status });
     const body = await res.text();
-    const data = JSON.parse(body);
-    if (!Array.isArray(data?.results)) throw new Error('unexpected upstream format');
+    let data;
+    try { data = JSON.parse(body); } catch { throw Object.assign(new Error('not json'), { upstream: 'not_json' }); }
+    if (!Array.isArray(data?.results)) throw Object.assign(new Error('bad format'), { upstream: 'bad_format' });
     return new Response(body, {
       status: 200,
       headers: {
@@ -26,7 +27,8 @@ export default async function handler(request, { fetchImpl = fetch } = {}) {
       },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: 'feed_unavailable' }), {
+    // Report why (status code or format problem only) so outages are easy to diagnose.
+    return new Response(JSON.stringify({ error: 'feed_unavailable', upstream: e.upstream ?? 'network' }), {
       status: 502,
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
