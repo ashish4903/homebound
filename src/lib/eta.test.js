@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import feed from '../../test/fixtures/feed.json';
 import { trainsAt } from './feed.js';
 import { network, typicalRide, usualMinutes, bestTransfer } from './network.js';
-import { estimateJourney, patternForTrain, refineArrival } from './eta.js';
+import { estimateJourney, patternForTrain, refineArrival, directTrains } from './eta.js';
 
 // The snapshot was taken at 10:58 PM New York time (night, via-Hoboken service).
 const NOW = Date.parse('2026-12-03T22:58:20-05:00');
@@ -83,10 +83,23 @@ describe('estimateJourney', () => {
     expect(next.depart).toBeGreaterThan(first.depart);
   });
 
-  test('skip=1 with no later train listed returns null instead of guessing', () => {
-    const listed = trainsAt(feed, 'GRV', NOW).filter(t => t.target === 'WTC').length;
-    expect(listed).toBe(1);
-    expect(estimateJourney(feed, 'GRV', 'WTC', { now: NOW, skip: 1 })).toBeNull();
+  test('skip=1 finds the next train from earlier stations when hers lists only one', () => {
+    const listed = trainsAt(feed, 'GRV', NOW).filter(t => t.target === 'WTC');
+    expect(listed).toHaveLength(1);
+    const next = estimateJourney(feed, 'GRV', 'WTC', { now: NOW, skip: 1 });
+    expect(next.live).toBe(true);
+    expect(next.depart).toBeGreaterThan(listed[0].depart + 3 * MIN);
+  });
+
+  test('skip=1 with no later train anywhere returns null instead of guessing', () => {
+    const only = {
+      results: [{
+        consideredStation: 'GRV',
+        destinations: [{ label: 'ToNY', messages: [{ target: 'WTC', secondsToArrival: '120', lineColor: 'D93A30', headSign: 'World Trade Center', lastUpdated: new Date(NOW).toISOString() }] }],
+      }],
+    };
+    expect(estimateJourney(only, 'GRV', 'WTC', { now: NOW }).live).toBe(true);
+    expect(estimateJourney(only, 'GRV', 'WTC', { now: NOW, skip: 1 })).toBeNull();
   });
 
   test('without a feed it falls back to the usual ride time', () => {
@@ -102,6 +115,41 @@ describe('estimateJourney', () => {
 
   test('same station or unknown trip gives null', () => {
     expect(estimateJourney(feed, 'GRV', 'GRV', { now: NOW })).toBeNull();
+  });
+});
+
+describe('trains not yet listed at her station', () => {
+  // Snapshot at 11:31 PM: Grove St lists no 33rd St train, but Journal Square
+  // (4 min earlier on the route) lists one in ~10 min and Newport in ~17 min.
+  const GAP_NOW = Date.parse('2026-12-03T23:30:55-05:00');
+
+  test('the train is projected forward from an earlier station', async () => {
+    const gap = (await import('../../test/fixtures/feed-gap.json')).default;
+    expect(trainsAt(gap, 'GRV', GAP_NOW).some(t => t.target === '33S')).toBe(false);
+
+    const j = estimateJourney(gap, 'GRV', '33S', { now: GAP_NOW });
+    expect(j.live).toBe(true);
+    expect(j.projected).toBe(true);
+    const jsq = trainsAt(gap, 'JSQ', GAP_NOW).find(t => t.target === '33S');
+    // Same train as at Journal Square, 4 min later at Grove St (timetable gap).
+    expect(j.depart).toBe(jsq.depart + 4 * MIN);
+    const mins = (j.depart - GAP_NOW) / MIN;
+    expect(mins).toBeGreaterThan(12);
+    expect(mins).toBeLessThan(16);
+  });
+
+  test('a train listed at several stations is counted once', async () => {
+    const gap = (await import('../../test/fixtures/feed-gap.json')).default;
+    const trains = directTrains(gap, 'NEW', '33S', GAP_NOW);
+    for (let i = 1; i < trains.length; i++) {
+      const same = trains[i].headSign === trains[i - 1].headSign;
+      expect(same && trains[i].depart - trains[i - 1].depart <= 3 * MIN).toBe(false);
+    }
+  });
+
+  test('a train listed at her own station is preferred over a projection', () => {
+    const j = estimateJourney(feed, 'GRV', '33S', { now: NOW });
+    expect(j.projected).toBe(false);
   });
 });
 

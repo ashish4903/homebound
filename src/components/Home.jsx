@@ -74,12 +74,13 @@ export default function Home({ settings, onChange }) {
 
   const send = useCallback(async (kind, forTrip = trip) => {
     setSending(kind);
-    const data = kind === 'eta' || kind === 'missed' ? await freshFeed() : null;
+    // Fresh data for the moment she taps; if that fails, the data on screen.
+    const data = kind === 'eta' || kind === 'missed' ? (await freshFeed()) ?? feed.data : null;
     const text = buildText(kind, forTrip, data, Date.now());
     if (settings.lastTrip !== forTrip.id) onChange({ ...settings, lastTrip: forTrip.id });
     location.href = sendLink(settings.channel, settings.recipient.phone, text);
     setTimeout(() => setSending(''), 2500);
-  }, [trip, settings, onChange]);
+  }, [trip, settings, onChange, feed.data]);
 
   // Home-screen shortcut (?send=home): send straight away.
   useEffect(() => {

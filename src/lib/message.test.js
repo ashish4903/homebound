@@ -18,6 +18,10 @@ describe('etaMessage', () => {
     expect(text.split('\n')[1]).toBe('Track it: https://x.app/#/track?f=GRV');
   });
 
+  test('a projected train time is marked as approximate', () => {
+    expect(etaMessage({ ...live, projected: true }, { now })).toContain('leaves around 6:19 PM (in 3 min)');
+  });
+
   test('train due now', () => {
     expect(etaMessage(live, { now: depart })).toContain('leaves now');
   });

@@ -16,7 +16,8 @@ export function etaMessage(journey, { now = Date.now(), trackUrl } = {}) {
 
   if (journey.live) {
     const wait = minutesUntil(journey.depart, now);
-    const when = wait <= 0 ? 'now' : `at ${clock(journey.depart)} (in ${wait} min)`;
+    const at = journey.projected ? 'around' : 'at';
+    const when = wait <= 0 ? 'now' : `${at} ${clock(journey.depart)} (in ${wait} min)`;
     text = `On my way 🚆 My train from ${from} leaves ${when}. I should reach ${to} around ${clock(journey.arrive)}${change}.`;
   } else {
     const ride = minutesUntil(journey.arrive, journey.depart);

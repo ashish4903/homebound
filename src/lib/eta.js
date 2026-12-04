@@ -19,21 +19,57 @@ export function patternForTrain(train, from, to, net = network) {
   return pool.reduce((a, b) => (b.pattern.trips > a.pattern.trips ? b : a));
 }
 
-// Live trains from `from` that reach `to` without changing.
+// Two sightings of the same train (listed at different stations) land within this of each other.
+const SAME_TRAIN_MS = 3 * MIN;
+
+const toJourneyTrain = (t, match, depart, projected) => ({
+  depart,
+  arrive: depart + match.ride * MIN,
+  headSign: t.headSign,
+  color: t.colors[t.colors.length - 1] ?? match.pattern.color,
+  pattern: match.index,
+  projected,
+});
+
+/**
+ * Live trains from `from` that reach `to` without changing.
+ *
+ * The feed only lists the next one or two trains per direction at each
+ * station, so a train can be missing at her station while it already shows
+ * at earlier stations on its route. Those are projected forward using the
+ * timetable gap between the two stations.
+ */
 export function directTrains(feed, from, to, now = Date.now(), net = network) {
-  return trainsAt(feed, from, now)
-    .filter(t => t.depart >= now - GRACE_MS)
-    .map(t => {
-      const match = patternForTrain(t, from, to, net);
-      return match && {
-        depart: t.depart,
-        arrive: t.depart + match.ride * MIN,
-        headSign: t.headSign,
-        color: t.colors[t.colors.length - 1] ?? match.pattern.color,
-        pattern: match.index,
-      };
-    })
-    .filter(Boolean);
+  const listed = [];
+  for (const t of trainsAt(feed, from, now)) {
+    if (t.depart < now - GRACE_MS) continue;
+    const match = patternForTrain(t, from, to, net);
+    if (match) listed.push(toJourneyTrain(t, match, t.depart, false));
+  }
+
+  const projected = [];
+  for (const p of patternsBetween(from, to, net)) {
+    const codes = p.pattern.stops.map(s => s[0]);
+    const i = codes.indexOf(from);
+    for (let k = 0; k < i; k++) {
+      const gap = (p.pattern.stops[i][1] - p.pattern.stops[k][1]) * MIN;
+      for (const t of trainsAt(feed, codes[k], now)) {
+        const match = patternForTrain(t, from, to, net);
+        if (!match || match.index !== p.index) continue;
+        const depart = t.depart + gap;
+        if (depart >= now - GRACE_MS) projected.push(toJourneyTrain(t, match, depart, true));
+      }
+    }
+  }
+
+  // Keep every train listed at her station; add a projected one only if it
+  // isn't a train we already have (same destination, about the same time).
+  const kept = [...listed];
+  for (const t of projected.sort((a, b) => a.depart - b.depart)) {
+    const dup = kept.some(k => k.headSign === t.headSign && Math.abs(k.depart - t.depart) <= SAME_TRAIN_MS);
+    if (!dup) kept.push(t);
+  }
+  return kept.sort((a, b) => a.depart - b.depart);
 }
 
 /**
