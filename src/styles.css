@@ -299,7 +299,9 @@ input[role="switch"]:checked::before { transform: translateX(20px); }
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .field input:focus, .field select:focus { outline: none; border-color: var(--glow-deep); box-shadow: 0 0 0 3px color-mix(in srgb, var(--glow-deep) 25%, transparent); }
-option { color: #1b1d29; background: #fff; }
+/* Options follow the theme: phones draw their own list in dark mode, so a fixed dark text colour disappeared there. */
+option { color: var(--ink); background: var(--surface); font-weight: 500; }
+option:checked { color: var(--heading); background: var(--select); font-weight: 700; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .choice { display: flex; gap: 8px; flex-wrap: wrap; }
 .choice label {
@@ -356,6 +358,11 @@ option { color: #1b1d29; background: #fff; }
   font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: var(--sky-ink);
   background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
   border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+[data-theme="dark"] .station-pick select {
+  background-color: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23d4d8ec' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  border-color: #3a4478;
 }
 .star {
   width: 58px; flex: none; border-radius: 14px; border: 1px solid var(--glass-line); background: var(--glass);
