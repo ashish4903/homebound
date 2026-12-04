@@ -13,8 +13,10 @@ export function patternForTrain(train, from, to, net = network) {
   if (!options.length) return null;
   // The feed marks via-Hoboken trains in the headsign (and with two line colours).
   const wantVia = viaHoboken(train.headSign) || train.colors.length > 1;
-  const sameKind = options.filter(p => viaHoboken(p.pattern.route) === wantVia);
-  const pool = sameKind.length ? sameKind : options;
+  // Never fall back to the other kind: a daytime Journal Square train runs via
+  // Newport and doesn't stop at Hoboken, even though the night one does.
+  const pool = options.filter(p => viaHoboken(p.pattern.route) === wantVia);
+  if (!pool.length) return null;
   // Prefer the most common pattern, i.e. the usual stopping pattern.
   return pool.reduce((a, b) => (b.pattern.trips > a.pattern.trips ? b : a));
 }
