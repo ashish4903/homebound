@@ -1,0 +1,76 @@
+import { describe, expect, test } from 'vitest';
+import { clock, etaMessage, missedMessage, sendLink, trackUrl, parseTrack, digitsOnly, STATUS } from './message.js';
+
+const depart = Date.parse('2026-12-03T18:19:00-05:00');
+const arrive = Date.parse('2026-12-03T18:43:00-05:00');
+const now = Date.parse('2026-12-03T18:16:00-05:00');
+const live = { from: 'GRV', to: '33S', via: null, depart, arrive, live: true, pattern: 2 };
+
+describe('etaMessage', () => {
+  test('live train: departure and arrival in New York time', () => {
+    expect(etaMessage(live, { now })).toBe(
+      'On my way 🚆 My train from Grove St leaves at 6:19 PM (in 3 min). I should reach 33rd St around 6:43 PM.',
+    );
+  });
+
+  test('includes the track link on a new line', () => {
+    const text = etaMessage(live, { now, trackUrl: 'https://x.app/#/track?f=GRV' });
+    expect(text.split('\n')[1]).toBe('Track it: https://x.app/#/track?f=GRV');
+  });
+
+  test('train due now', () => {
+    expect(etaMessage(live, { now: depart })).toContain('leaves now');
+  });
+
+  test('change of train is mentioned', () => {
+    expect(etaMessage({ ...live, from: 'NWK', via: 'JSQ' }, { now })).toContain('(changing at Journal Sq)');
+  });
+
+  test('no live data: usual ride time', () => {
+    const j = { from: 'NWK', to: 'WTC', via: null, depart: now, arrive: now + 25 * 60000, live: false };
+    expect(etaMessage(j, { now })).toBe(
+      'On my way 🚆 Heading from Newark to WTC now. It usually takes about 25 min, so around 6:41 PM.',
+    );
+  });
+
+  test('missed train and status messages', () => {
+    expect(missedMessage(live, { now })).toMatch(/^Missed that one 😅 Taking the next train\. My train from Grove St/);
+    expect(STATUS.station(live)).toBe('Reached Grove St, getting on the next train.');
+    expect(STATUS.arrived(live)).toBe('Reached 33rd St 🙌');
+  });
+
+  test('clock is always New York time', () => {
+    expect(clock(Date.parse('2026-12-04T05:05:00Z'))).toBe('12:05 AM');
+  });
+});
+
+describe('sendLink', () => {
+  test('WhatsApp link with digits only and encoded text', () => {
+    expect(sendLink('whatsapp', '+1 (201) 555-0123', 'On my way & soon')).toBe(
+      'https://wa.me/12015550123?text=On%20my%20way%20%26%20soon',
+    );
+  });
+
+  test('SMS link works on iOS and Android', () => {
+    expect(sendLink('sms', '+1 201 555 0123', 'Hi there')).toBe('sms:+12015550123?&body=Hi%20there');
+  });
+
+  test('digitsOnly strips formatting', () => {
+    expect(digitsOnly(' +1-201.555 0123 ')).toBe('12015550123');
+    expect(digitsOnly(undefined)).toBe('');
+  });
+});
+
+describe('track link', () => {
+  test('round-trips through the URL', () => {
+    const url = trackUrl('https://homebound.app/', { ...live, via: 'JSQ' });
+    const back = parseTrack(url.split('#/track?')[1]);
+    expect(back).toEqual({ from: 'GRV', to: '33S', via: 'JSQ', depart, arrive, pattern: 2, live: true });
+  });
+
+  test('rejects broken or hostile input', () => {
+    expect(parseTrack('f=GRV')).toBeNull();
+    expect(parseTrack('f=<script>&t=33S&d=1&a=2')).toBeNull();
+    expect(parseTrack('f=GRV&t=33S&d=abc&a=2')).toBeNull();
+  });
+});

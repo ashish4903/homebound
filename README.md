@@ -1,0 +1,47 @@
+# Homebound
+
+One tap tells someone when your PATH train gets you home.
+
+Homebound is a free web app for PATH riders (New Jersey ⇄ Manhattan). Set it up once with who to tell and your usual trips. Then one tap opens WhatsApp or SMS with a message like:
+
+> On my way 🚆 My train from Grove St leaves at 6:19 PM (in 3 min). I should reach 33rd St around 6:43 PM.
+> Track it: https://…/#/track?…
+
+The tracking link shows the person waiting a live countdown to your arrival.
+
+## Features
+
+- **One tap:** live next train and arrival time, sent by WhatsApp or SMS.
+- **Home-screen shortcuts:** install the app, long-press the icon and choose "Going home" to send straight away.
+- **Live tracking link** for the receiver. Nothing is stored; the trip is in the link.
+- **Quick updates:** missed it, train delayed, at the station, 10 min late, arrived.
+- **Picks your trip automatically** from the station you're at (optional; location is checked on the phone only).
+- **Works without live data:** falls back to the usual journey time.
+- **Private:** no accounts, no analytics, settings stay on your phone. See the in-app Privacy page.
+
+## How it works
+
+| Part | What |
+|---|---|
+| Live trains | The Port Authority's public RidePATH feed, relayed by `api/feed.js` (a Vercel function on the same origin, cached 15 s) |
+| Journey times | `src/data/network.json`, generated from PATH's published GTFS timetable by `npm run network` |
+| Arrival estimate | `src/lib/eta.js`: next train that serves your stop, plus timetable ride time; one change of train is supported |
+| Message and links | `src/lib/message.js` |
+
+## Develop
+
+```bash
+npm install
+npm run dev      # http://localhost:5173 (the dev server proxies /api/feed to the live feed)
+npm test         # unit tests, including a real feed snapshot
+npm run build
+npm run network -- [gtfs.zip or URL]   # rebuild journey times from a newer timetable
+```
+
+## Deploy
+
+Import the repository on [Vercel](https://vercel.com/new) (framework: Vite). `api/feed.js` is deployed automatically as the feed relay. No environment variables or keys are needed.
+
+## Disclaimer
+
+Homebound is an independent project and is **not affiliated with PATH or the Port Authority of New York and New Jersey**. Train times are estimates.

@@ -1,0 +1,1290 @@
+{
+ "source": "PATH GTFS timetable (Port Authority Trans-Hudson, published by Trillium Transit)",
+ "version": "UTC: 22-May-2025 18:06",
+ "validUntil": "20260601",
+ "stations": [
+  {
+   "code": "14S",
+   "name": "14th Street",
+   "short": "14th St",
+   "lat": 40.73735,
+   "lon": -73.99684
+  },
+  {
+   "code": "23S",
+   "name": "23rd Street",
+   "short": "23rd St",
+   "lat": 40.7429,
+   "lon": -73.99278
+  },
+  {
+   "code": "33S",
+   "name": "33rd Street",
+   "short": "33rd St",
+   "lat": 40.74912,
+   "lon": -73.98827
+  },
+  {
+   "code": "09S",
+   "name": "9th Street",
+   "short": "9th St",
+   "lat": 40.73424,
+   "lon": -73.9991
+  },
+  {
+   "code": "CHR",
+   "name": "Christopher Street",
+   "short": "Christopher St",
+   "lat": 40.73295,
+   "lon": -74.00707
+  },
+  {
+   "code": "EXP",
+   "name": "Exchange Place",
+   "short": "Exchange Pl",
+   "lat": 40.71676,
+   "lon": -74.03238
+  },
+  {
+   "code": "GRV",
+   "name": "Grove Street",
+   "short": "Grove St",
+   "lat": 40.71966,
+   "lon": -74.04245
+  },
+  {
+   "code": "HAR",
+   "name": "Harrison",
+   "short": "Harrison",
+   "lat": 40.73942,
+   "lon": -74.15587
+  },
+  {
+   "code": "HOB",
+   "name": "Hoboken",
+   "short": "Hoboken",
+   "lat": 40.73586,
+   "lon": -74.02922
+  },
+  {
+   "code": "JSQ",
+   "name": "Journal Square",
+   "short": "Journal Sq",
+   "lat": 40.73301,
+   "lon": -74.06289
+  },
+  {
+   "code": "NEW",
+   "name": "Newport",
+   "short": "Newport",
+   "lat": 40.72699,
+   "lon": -74.03383
+  },
+  {
+   "code": "NWK",
+   "name": "Newark",
+   "short": "Newark",
+   "lat": 40.73454,
+   "lon": -74.16375
+  },
+  {
+   "code": "WTC",
+   "name": "World Trade Center",
+   "short": "WTC",
+   "lat": 40.71271,
+   "lon": -74.01193
+  }
+ ],
+ "patterns": [
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 3647,
+   "stops": [
+    [
+     "NWK",
+     0
+    ],
+    [
+     "HAR",
+     2
+    ],
+    [
+     "JSQ",
+     13
+    ],
+    [
+     "GRV",
+     17
+    ],
+    [
+     "EXP",
+     20
+    ],
+    [
+     "WTC",
+     25
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "Newark"
+   ],
+   "trips": 3393,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "GRV",
+     7
+    ],
+    [
+     "JSQ",
+     11
+    ],
+    [
+     "HAR",
+     22
+    ],
+    [
+     "NWK",
+     25
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 3078,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "GRV",
+     4
+    ],
+    [
+     "NEW",
+     8
+    ],
+    [
+     "HOB",
+     16
+    ],
+    [
+     "CHR",
+     25
+    ],
+    [
+     "09S",
+     26
+    ],
+    [
+     "14S",
+     28
+    ],
+    [
+     "23S",
+     29
+    ],
+    [
+     "33S",
+     32
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Journal Square via Hoboken"
+   ],
+   "trips": 2704,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     5
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "HOB",
+     19
+    ],
+    [
+     "NEW",
+     23
+    ],
+    [
+     "GRV",
+     27
+    ],
+    [
+     "JSQ",
+     32
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd Street"
+   ],
+   "trips": 1356,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "GRV",
+     4
+    ],
+    [
+     "NEW",
+     8
+    ],
+    [
+     "CHR",
+     16
+    ],
+    [
+     "09S",
+     17
+    ],
+    [
+     "14S",
+     19
+    ],
+    [
+     "23S",
+     20
+    ],
+    [
+     "33S",
+     23
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street",
+   "color": "#FF9900",
+   "headsigns": [
+    "Journal Square"
+   ],
+   "trips": 1345,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     5
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "NEW",
+     14
+    ],
+    [
+     "GRV",
+     18
+    ],
+    [
+     "JSQ",
+     23
+    ]
+   ]
+  },
+  {
+   "route": "Hoboken - 33rd Street",
+   "color": "#4D92FB",
+   "headsigns": [
+    "Hoboken"
+   ],
+   "trips": 1334,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     5
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "HOB",
+     16
+    ]
+   ]
+  },
+  {
+   "route": "Hoboken - 33rd Street",
+   "color": "#4D92FB",
+   "headsigns": [
+    "33rd Street"
+   ],
+   "trips": 1312,
+   "stops": [
+    [
+     "HOB",
+     0
+    ],
+    [
+     "CHR",
+     9
+    ],
+    [
+     "09S",
+     10
+    ],
+    [
+     "14S",
+     12
+    ],
+    [
+     "23S",
+     13
+    ],
+    [
+     "33S",
+     16
+    ]
+   ]
+  },
+  {
+   "route": "Hoboken - World Trade Center",
+   "color": "#65C100",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 646,
+   "stops": [
+    [
+     "HOB",
+     0
+    ],
+    [
+     "NEW",
+     4
+    ],
+    [
+     "EXP",
+     7
+    ],
+    [
+     "WTC",
+     11
+    ]
+   ]
+  },
+  {
+   "route": "Hoboken - World Trade Center",
+   "color": "#65C100",
+   "headsigns": [
+    "Hoboken"
+   ],
+   "trips": 645,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "NEW",
+     7
+    ],
+    [
+     "HOB",
+     11
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Journal Square via Hoboken"
+   ],
+   "trips": 517,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     5
+    ],
+    [
+     "CHR",
+     7
+    ],
+    [
+     "HOB",
+     20
+    ],
+    [
+     "NEW",
+     24
+    ],
+    [
+     "JSQ",
+     33
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "Newark"
+   ],
+   "trips": 320,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "JSQ",
+     15
+    ],
+    [
+     "HAR",
+     28
+    ],
+    [
+     "NWK",
+     30
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 319,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "GRV",
+     4
+    ],
+    [
+     "NEW",
+     8
+    ],
+    [
+     "HOB",
+     16
+    ],
+    [
+     "CHR",
+     25
+    ],
+    [
+     "14S",
+     28
+    ],
+    [
+     "33S",
+     31
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Journal Square via Hoboken"
+   ],
+   "trips": 314,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "HOB",
+     14
+    ],
+    [
+     "NEW",
+     23
+    ],
+    [
+     "GRV",
+     26
+    ],
+    [
+     "JSQ",
+     31
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 202,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "GRV",
+     4
+    ],
+    [
+     "EXP",
+     8
+    ],
+    [
+     "WTC",
+     12
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "Journal Square"
+   ],
+   "trips": 195,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "GRV",
+     7
+    ],
+    [
+     "JSQ",
+     12
+    ]
+   ]
+  },
+  {
+   "route": "Newark - Harrison Shuttle Train",
+   "color": "#8C3C96",
+   "headsigns": [
+    "Harrison"
+   ],
+   "trips": 161,
+   "stops": [
+    [
+     "NWK",
+     0
+    ],
+    [
+     "HAR",
+     2
+    ]
+   ]
+  },
+  {
+   "route": "Newark - Harrison Shuttle Train",
+   "color": "#8C3C96",
+   "headsigns": [
+    "Newark"
+   ],
+   "trips": 161,
+   "stops": [
+    [
+     "HAR",
+     0
+    ],
+    [
+     "NWK",
+     2
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 158,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "NEW",
+     9
+    ],
+    [
+     "HOB",
+     17
+    ],
+    [
+     "CHR",
+     26
+    ],
+    [
+     "09S",
+     28
+    ],
+    [
+     "14S",
+     29
+    ],
+    [
+     "23S",
+     31
+    ],
+    [
+     "33S",
+     33
+    ]
+   ]
+  },
+  {
+   "route": "World Trade Center - 33rd Street",
+   "color": "#65C100",
+   "headsigns": [
+    "33rd Street"
+   ],
+   "trips": 98,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "NEW",
+     7
+    ],
+    [
+     "CHR",
+     15
+    ],
+    [
+     "09S",
+     16
+    ],
+    [
+     "14S",
+     18
+    ],
+    [
+     "23S",
+     19
+    ],
+    [
+     "33S",
+     22
+    ]
+   ]
+  },
+  {
+   "route": "World Trade Center - 33rd Street",
+   "color": "#65C100",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 98,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     5
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "NEW",
+     14
+    ],
+    [
+     "EXP",
+     17
+    ],
+    [
+     "WTC",
+     22
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 62,
+   "stops": [
+    [
+     "NWK",
+     0
+    ],
+    [
+     "HAR",
+     2
+    ],
+    [
+     "JSQ",
+     16
+    ],
+    [
+     "EXP",
+     24
+    ],
+    [
+     "WTC",
+     28
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "Journal Square"
+   ],
+   "trips": 54,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "JSQ",
+     12
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Journal Square via Hoboken"
+   ],
+   "trips": 48,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "CHR",
+     7
+    ],
+    [
+     "HOB",
+     14
+    ],
+    [
+     "NEW",
+     24
+    ],
+    [
+     "JSQ",
+     33
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 47,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "EXP",
+     8
+    ],
+    [
+     "WTC",
+     12
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "Grove St"
+   ],
+   "trips": 26,
+   "stops": [
+    [
+     "WTC",
+     0
+    ],
+    [
+     "EXP",
+     4
+    ],
+    [
+     "GRV",
+     7
+    ]
+   ]
+  },
+  {
+   "route": "Newark - World Trade Center",
+   "color": "#D93A30",
+   "headsigns": [
+    "World Trade Center"
+   ],
+   "trips": 26,
+   "stops": [
+    [
+     "GRV",
+     0
+    ],
+    [
+     "EXP",
+     3
+    ],
+    [
+     "WTC",
+     7
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Grove St"
+   ],
+   "trips": 20,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "HOB",
+     19
+    ],
+    [
+     "NEW",
+     23
+    ],
+    [
+     "GRV",
+     27
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 17,
+   "stops": [
+    [
+     "GRV",
+     0
+    ],
+    [
+     "NEW",
+     3
+    ],
+    [
+     "HOB",
+     11
+    ],
+    [
+     "CHR",
+     20
+    ],
+    [
+     "14S",
+     23
+    ],
+    [
+     "33S",
+     28
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 13,
+   "stops": [
+    [
+     "GRV",
+     0
+    ],
+    [
+     "NEW",
+     3
+    ],
+    [
+     "HOB",
+     11
+    ],
+    [
+     "CHR",
+     20
+    ],
+    [
+     "09S",
+     22
+    ],
+    [
+     "14S",
+     23
+    ],
+    [
+     "23S",
+     25
+    ],
+    [
+     "33S",
+     28
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 12,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "NEW",
+     9
+    ],
+    [
+     "HOB",
+     17
+    ],
+    [
+     "CHR",
+     26
+    ],
+    [
+     "14S",
+     29
+    ],
+    [
+     "33S",
+     33
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Grove St"
+   ],
+   "trips": 11,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     5
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "HOB",
+     19
+    ],
+    [
+     "NEW",
+     23
+    ],
+    [
+     "GRV",
+     27
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd Street"
+   ],
+   "trips": 10,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "GRV",
+     4
+    ],
+    [
+     "NEW",
+     7
+    ],
+    [
+     "CHR",
+     17
+    ],
+    [
+     "09S",
+     19
+    ],
+    [
+     "14S",
+     20
+    ],
+    [
+     "23S",
+     21
+    ],
+    [
+     "33S",
+     23
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "Journal Square"
+   ],
+   "trips": 8,
+   "stops": [
+    [
+     "33S",
+     0
+    ],
+    [
+     "23S",
+     2
+    ],
+    [
+     "14S",
+     3
+    ],
+    [
+     "09S",
+     4
+    ],
+    [
+     "CHR",
+     6
+    ],
+    [
+     "NEW",
+     16
+    ],
+    [
+     "GRV",
+     19
+    ],
+    [
+     "JSQ",
+     23
+    ]
+   ]
+  },
+  {
+   "route": "Journal Square - 33rd Street (via Hoboken)",
+   "color": "#FF9900",
+   "headsigns": [
+    "33rd via Hoboken"
+   ],
+   "trips": 5,
+   "stops": [
+    [
+     "JSQ",
+     0
+    ],
+    [
+     "GRV",
+     5
+    ],
+    [
+     "NEW",
+     9
+    ],
+    [
+     "HOB",
+     17
+    ],
+    [
+     "CHR",
+     26
+    ],
+    [
+     "09S",
+     28
+    ],
+    [
+     "14S",
+     29
+    ],
+    [
+     "33S",
+     33
+    ]
+   ]
+  }
+ ]
+}
