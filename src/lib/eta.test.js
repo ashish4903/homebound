@@ -59,6 +59,28 @@ describe('live trains', () => {
     expect(match.ride).toBeGreaterThan(typicalRide('GRV', '33S'));
   });
 
+  test('a daytime Journal Square train is not taken for the via-Hoboken one', () => {
+    // 33rd St -> Journal Square runs via Hoboken only at night and weekends.
+    const day = { target: 'JSQ', headSign: 'Journal Square', colors: ['#FF9900'] };
+    expect(patternForTrain(day, '33S', 'HOB')).toBeNull();
+    expect(patternForTrain(day, '33S', 'GRV').pattern.route).not.toMatch(/via Hoboken/);
+    const night = { target: 'JSQ', headSign: 'Journal Square via Hoboken', colors: ['#4D92FB', '#FF9900'] };
+    expect(patternForTrain(night, '33S', 'HOB').pattern.route).toMatch(/via Hoboken/);
+  });
+
+  test('a daytime board and ETA never send her to Hoboken on a Newport train', () => {
+    const at = new Date(NOW).toISOString();
+    const msg = (target, headSign, lineColor, s) => ({ target, headSign, lineColor, secondsToArrival: String(s), lastUpdated: at });
+    const dayFeed = { results: [
+      { consideredStation: '33S', destinations: [{ label: 'ToNJ', messages: [msg('JSQ', 'Journal Square', 'FF9900', 120), msg('HOB', 'Hoboken', '4D92FB', 300)] }] },
+      { consideredStation: 'HOB', destinations: [{ label: 'ToNY', messages: [] }] },
+    ] };
+    expect(departuresAt(dayFeed, 'HOB', NOW).filter(t => t.target === 'JSQ')).toEqual([]);
+    const j = estimateJourney(dayFeed, '33S', 'HOB', { now: NOW });
+    expect(j.headSign).toBe('Hoboken');
+    expect(j.depart).toBe(NOW + 300000);
+  });
+
   test('a train that does not go to her stop is ignored', () => {
     const toWtc = { target: 'WTC', headSign: 'World Trade Center', colors: ['#D93A30'] };
     expect(patternForTrain(toWtc, 'GRV', '33S')).toBeNull();
