@@ -22,7 +22,7 @@ export default function Privacy({ onCleared }) {
         {cleared ? 'Deleted' : 'Delete my data'}
       </button>
       <h2>About the data</h2>
-      <p>Homebound is an independent, free project. It is <strong>not affiliated with PATH or the Port Authority of New York and New Jersey</strong>. Live train times come from the Port Authority's public RidePATH feed. Journey times come from PATH's published timetable (GTFS). Times are estimates. Always check station announcements.</p>
+      <p>Homebound is an independent, free project. It is <strong>not affiliated with PATH or the Port Authority of New York and New Jersey</strong>. Live train times come from the Port Authority's public RidePATH feed. When that feed can't be reached, the community-run <a href="https://path.api.andrewl.dev/docs" target="_blank" rel="noopener">PATH API</a> is used instead. Journey times come from PATH's published timetable (GTFS). Times are estimates. Always check station announcements.</p>
     </article>
   );
 }
