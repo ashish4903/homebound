@@ -50,6 +50,10 @@ npm run network -- [gtfs.zip or URL]   # rebuild journey times from a newer time
 
 Import the repository on [Vercel](https://vercel.com/new) (framework: Vite). `api/feed.js` is deployed automatically as the feed relay. No environment variables or keys are needed.
 
+## Credits
+
+- Font: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (SIL Open Font License 1.1), bundled through Fontsource and served from this site.
+
 ## Disclaimer
 
 Homebound is an independent project and is **not affiliated with PATH or the Port Authority of New York and New Jersey**. Train times are estimates.

@@ -13,6 +13,8 @@ import Privacy from './components/Privacy.jsx';
 import Footer from './components/Footer.jsx';
 import TabBar from './components/TabBar.jsx';
 import Toast from './components/Toast.jsx';
+import SkyBand from './components/SkyBand.jsx';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 
 // Hash routes: #/ (send, or the board before setup), #/board[/<code>], #/setup, #/settings, #/track?..., #/privacy
 function readRoute() {
@@ -57,6 +59,7 @@ export default function App() {
 
   return (
     <LangContext.Provider value={lang}>
+      <SkyBand />
       <div className="app">
         <header className="top">
           <a href="#/" className="brand" aria-label="Homebound">
@@ -65,7 +68,7 @@ export default function App() {
           </a>
           <TabBar path={route.path} ready={ready} />
         </header>
-        <main>{page}</main>
+        <main key={route.path} className="page-in">{page}</main>
         <Footer />
       </div>
       <Toast toast={toast} onDone={hideToast} />
