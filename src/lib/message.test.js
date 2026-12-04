@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { clock, etaMessage, missedMessage, sendLink, trackUrl, parseTrack, digitsOnly, STATUS } from './message.js';
+import { clock, etaMessage, missedMessage, statusMessage, sendLink, trackUrl, parseTrack, digitsOnly } from './message.js';
 
 const depart = Date.parse('2026-12-03T18:19:00-05:00');
 const arrive = Date.parse('2026-12-03T18:43:00-05:00');
@@ -39,8 +39,8 @@ describe('etaMessage', () => {
 
   test('missed train and status messages', () => {
     expect(missedMessage(live, { now })).toMatch(/^Missed that one 😅 Taking the next train\. My train from Grove St/);
-    expect(STATUS.station(live)).toBe('Reached Grove St, getting on the next train.');
-    expect(STATUS.arrived(live)).toBe('Reached 33rd St 🙌');
+    expect(statusMessage('station', live)).toBe('Reached Grove St, getting on the next train.');
+    expect(statusMessage('arrived', live)).toBe('Reached 33rd St 🙌');
   });
 
   test('clock is always New York time', () => {

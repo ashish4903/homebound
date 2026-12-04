@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchFeed } from '../lib/feed.js';
-import { estimateJourney } from '../lib/eta.js';
+import { estimateJourney, directTrains } from '../lib/eta.js';
 import { shortName } from '../lib/network.js';
-import { clock, etaMessage, missedMessage, minutesUntil, sendLink, trackUrl, STATUS } from '../lib/message.js';
+import { clock, etaMessage, missedMessage, statusMessage, minutesUntil, sendLink, trackUrl } from '../lib/message.js';
 import { currentPosition, pickTrip } from '../lib/nearest.js';
+import { useLang } from '../lib/i18n.js';
+import Skeleton from './Skeleton.jsx';
+import TrainRow from './TrainRow.jsx';
 
-const REFRESH_MS = 30000;
-const CHANNEL_NAME = { whatsapp: 'WhatsApp', sms: 'text message' };
-
+const CHIPS = ['missed', 'delayed', 'station', 'late', 'arrived'];
 const usableTrips = s => s.trips.filter(t => t.from && t.to && t.from !== t.to);
 
 // Fresh feed for the moment she taps, but never make her wait more than ~4 s.
@@ -17,48 +18,32 @@ async function freshFeed() {
   try { return await fetchFeed({ signal: ctrl.signal }); } catch { return null; } finally { clearTimeout(timer); }
 }
 
-function buildText(kind, trip, feed, now) {
+function buildText(kind, trip, feed, now, lang) {
   const base = `${location.origin}${location.pathname}`;
-  const withTrack = j => ({ now, trackUrl: j.via ? undefined : trackUrl(base, j) });
+  const opts = j => ({ now, lang, trackUrl: j.via ? undefined : trackUrl(base, j) });
 
   if (kind === 'missed') {
     const j = estimateJourney(feed, trip.from, trip.to, { now, skip: 1 });
-    return j ? missedMessage(j, withTrack(j)) : 'Missed my train 😅 I will send a new time once the next one shows up.';
+    return j ? missedMessage(j, opts(j)) : statusMessage('missedNone', trip, lang);
   }
   if (kind === 'eta') {
     const j = estimateJourney(feed, trip.from, trip.to, { now });
-    return etaMessage(j, withTrack(j));
+    return etaMessage(j, opts(j));
   }
-  return STATUS[kind](trip);
+  return statusMessage(kind, trip, lang);
 }
 
-export default function Home({ settings, onChange }) {
+export default function Home({ settings, onChange, feed, notify }) {
+  const { t, lang } = useLang();
   const trips = usableTrips(settings);
   const autoSend = useRef(new URLSearchParams(location.search).get('send'));
-  const [tripId, setTripId] = useState(() => (trips.find(t => t.id === autoSend.current) ?? trips.find(t => t.id === settings.lastTrip) ?? trips[0]).id);
-  const [feed, setFeed] = useState({ data: null, failed: false, loading: true });
-  const [now, setNow] = useState(Date.now());
+  const [tripId, setTripId] = useState(() => (trips.find(x => x.id === autoSend.current) ?? trips.find(x => x.id === settings.lastTrip) ?? trips[0]).id);
   const [sending, setSending] = useState('');
 
-  const trip = trips.find(t => t.id === tripId) ?? trips[0];
-  const who = settings.recipient.name || 'them';
-
-  // Live data for the preview, refreshed while the app is open.
-  useEffect(() => {
-    let alive = true;
-    const load = () => {
-      if (document.visibilityState === 'hidden') return;
-      fetchFeed()
-        .then(data => alive && setFeed({ data, failed: false, loading: false }))
-        .catch(() => alive && setFeed(f => ({ ...f, failed: true, loading: false })));
-      setNow(Date.now());
-    };
-    load();
-    const id = setInterval(load, REFRESH_MS);
-    const tick = setInterval(() => setNow(Date.now()), 10000);
-    document.addEventListener('visibilitychange', load);
-    return () => { alive = false; clearInterval(id); clearInterval(tick); document.removeEventListener('visibilitychange', load); };
-  }, []);
+  const trip = trips.find(x => x.id === tripId) ?? trips[0];
+  const who = settings.recipient.name || t('home.them');
+  const channel = t(`channel.${settings.channel}`);
+  const now = feed.now;
 
   // Pick the trip from the nearest station, only if she turned that on and allowed it.
   useEffect(() => {
@@ -66,21 +51,23 @@ export default function Home({ settings, onChange }) {
     navigator.permissions.query({ name: 'geolocation' }).then(p => {
       if (p.state !== 'granted') return;
       currentPosition({ timeout: 3000 }).then(pos => {
-        const t = pickTrip(trips, settings.lastTrip, pos);
-        if (t) setTripId(t.id);
+        const found = pickTrip(trips, settings.lastTrip, pos);
+        if (found) setTripId(found.id);
       });
     }).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = useCallback(async (kind, forTrip = trip) => {
     setSending(kind);
+    navigator.vibrate?.(12);
     // Fresh data for the moment she taps; if that fails, the data on screen.
     const data = kind === 'eta' || kind === 'missed' ? (await freshFeed()) ?? feed.data : null;
-    const text = buildText(kind, forTrip, data, Date.now());
+    const text = buildText(kind, forTrip, data, Date.now(), lang);
     if (settings.lastTrip !== forTrip.id) onChange({ ...settings, lastTrip: forTrip.id });
+    notify(t('toast.opening', { channel }));
     location.href = sendLink(settings.channel, settings.recipient.phone, text);
     setTimeout(() => setSending(''), 2500);
-  }, [trip, settings, onChange, feed.data]);
+  }, [trip, settings, onChange, feed.data, lang, notify, t, channel]);
 
   // Home-screen shortcut (?send=home): send straight away.
   useEffect(() => {
@@ -91,54 +78,70 @@ export default function Home({ settings, onChange }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const journey = trip && estimateJourney(feed.data, trip.from, trip.to, { now });
+  const upcoming = trip && feed.data ? directTrains(feed.data, trip.from, trip.to, now).slice(0, 4) : [];
+  const wait = journey?.live ? minutesUntil(journey.depart, now) : null;
 
   return (
     <section className="home">
-      {trips.length > 1 && (
-        <div className="tabs" role="tablist" aria-label="Trip">
-          {trips.map(t => (
-            <button key={t.id} role="tab" type="button" aria-selected={t.id === trip.id} onClick={() => setTripId(t.id)}>
-              {t.label}
-            </button>
+      <div className="home-main">
+        {trips.length > 1 && (
+          <div className="tabs" role="tablist" aria-label={t('trip.label')}>
+            {trips.map(x => (
+              <button key={x.id} role="tab" type="button" aria-selected={x.id === trip.id} onClick={() => setTripId(x.id)}>
+                {t(`trip.${x.id}`)}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="card hero" aria-live="polite">
+          <p className="route">
+            {shortName(trip.from)} <span className="arrow" aria-hidden="true">→</span><span className="sr-only">{t('setup.to')}</span> {shortName(trip.to)}
+          </p>
+          {feed.loading ? (
+            <><span className="sr-only">{t('home.checking')}</span><Skeleton lines={2} /></>
+          ) : journey?.live ? (
+            <div className="hero-live">
+              <div>
+                <p className="eyebrow">
+                  <span className="dot" style={{ background: journey.color || 'currentColor' }} aria-hidden="true" />
+                  {t('home.nextTrain')} {journey.projected ? '~' : ''}{clock(journey.depart, lang)}
+                </p>
+                <p className="arrive">{t('home.arrive')} <strong>{clock(journey.arrive, lang)}</strong></p>
+                {journey.via && <p className="muted small">{t('home.change', { station: shortName(journey.via) })}</p>}
+              </div>
+              <p className="countdown" aria-label={wait === 0 ? t('home.now') : t('home.inMin', { n: wait })}>
+                {wait === 0 ? <span className="countdown-now">{t('home.now')}</span> : <><span key={wait} className="mins-n">{wait}</span><span className="countdown-u">min</span></>}
+              </p>
+            </div>
+          ) : journey ? (
+            <p className="muted">{t('home.noLive', { n: minutesUntil(journey.arrive, journey.depart) })}</p>
+          ) : (
+            <p className="muted">{t('home.noRoute')}</p>
+          )}
+        </div>
+
+        <button className="send" type="button" onClick={() => send('eta')} disabled={!!sending}>
+          <span className="send-main">{sending === 'eta' ? t('home.opening') : t('home.send')}</span>
+          <span className="send-sub">{t('home.to', { who, channel })}</span>
+        </button>
+
+        <div className="chips" role="group" aria-label={t('home.quick')}>
+          {CHIPS.map(kind => (
+            <button key={kind} type="button" onClick={() => send(kind)} disabled={!!sending}>{t(`chip.${kind}`)}</button>
           ))}
         </div>
-      )}
-
-      <div className="card preview" aria-live="polite">
-        <p className="route">{shortName(trip.from)} <span aria-hidden="true">→</span><span className="sr-only">to</span> {shortName(trip.to)}</p>
-        {feed.loading ? (
-          <p className="muted">Checking live trains…</p>
-        ) : journey?.live ? (
-          <>
-            <p className="next">
-              <span className="dot" style={{ background: journey.color || 'currentColor' }} aria-hidden="true" />
-              Next train {clock(journey.depart)}
-              <span className="muted"> · {minutesUntil(journey.depart, now) === 0 ? 'now' : `in ${minutesUntil(journey.depart, now)} min`}</span>
-            </p>
-            <p className="arrive">Arrive around <strong>{clock(journey.arrive)}</strong></p>
-            {journey.via && <p className="muted small">Change at {shortName(journey.via)}</p>}
-          </>
-        ) : journey ? (
-          <p className="muted">No live train info right now. Your message will use the usual time (about {minutesUntil(journey.arrive, journey.depart)} min).</p>
-        ) : (
-          <p className="muted">No train goes between these stations.</p>
-        )}
       </div>
 
-      <button className="send" type="button" onClick={() => send('eta')} disabled={!!sending}>
-        <span className="send-main">{sending === 'eta' ? 'Opening…' : 'Send my ETA'}</span>
-        <span className="send-sub">to {who} by {CHANNEL_NAME[settings.channel]}</span>
-      </button>
-
-      <div className="chips" aria-label="Quick updates">
-        <button type="button" onClick={() => send('missed')} disabled={!!sending}>Missed it</button>
-        <button type="button" onClick={() => send('delayed')} disabled={!!sending}>Train delayed</button>
-        <button type="button" onClick={() => send('station')} disabled={!!sending}>At the station</button>
-        <button type="button" onClick={() => send('late')} disabled={!!sending}>10 min late</button>
-        <button type="button" onClick={() => send('arrived')} disabled={!!sending}>I've arrived</button>
-      </div>
-
-      <p className="muted small center">Tip: add Homebound to your home screen, then long-press its icon for one-tap sending.</p>
+      <aside className="home-side">
+        <div className="card">
+          <h2 className="card-title">{t('home.nextTrains', { station: shortName(trip.to) })}</h2>
+          {feed.loading ? <Skeleton lines={3} /> : upcoming.length ? (
+            <ul className="trains">{upcoming.map(x => <TrainRow key={`${x.headSign}${x.depart}`} train={x} now={now} />)}</ul>
+          ) : <p className="muted small">{t('home.noTrains')}</p>}
+        </div>
+        <p className="muted small center tip">{t('home.tip')}</p>
+      </aside>
     </section>
   );
 }
