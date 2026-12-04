@@ -244,3 +244,48 @@ describe('departures board', () => {
     expect(departuresAt(feed, 'WTC', NOW).every(t => t.target !== 'WTC')).toBe(true);
   });
 });
+
+describe('trains PATH marks as delayed', () => {
+  // The same snapshot, with every Grove St train flagged the way the feed does it.
+  const flagged = code => ({
+    ...feed,
+    results: feed.results.map(r => r.consideredStation !== code ? r : {
+      ...r,
+      destinations: r.destinations.map(d => ({ ...d, messages: d.messages.map(m => ({ ...m, arrivalTimeMessage: 'Delayed' })) })),
+    }),
+  });
+
+  test('the feed snapshot\'s own "Delayed" train is read as delayed', () => {
+    const newport = trainsAt(feed, 'NEW', NOW);
+    expect(newport.some(t => t.delayed)).toBe(true);
+    expect(newport.filter(t => !t.delayed).every(t => t.delayed === false)).toBe(true);
+  });
+
+  test('a normal "5 min" train is not delayed', () => {
+    expect(trainsAt(feed, 'GRV', NOW).every(t => t.delayed === false)).toBe(true);
+  });
+
+  test('the board and the journey carry the flag', () => {
+    const f = flagged('GRV');
+    const listed = departuresAt(f, 'GRV', NOW).filter(t => !t.projected);
+    expect(listed.length).toBeGreaterThan(0);
+    expect(listed.every(t => t.delayed)).toBe(true);
+    const j = estimateJourney(f, 'GRV', '33S', { now: NOW });
+    expect(j.live).toBe(true);
+    expect(j.delayed).toBe(true);
+    expect(estimateJourney(feed, 'GRV', '33S', { now: NOW }).delayed).toBe(false);
+  });
+
+  test('a train seen delayed at an earlier station stays delayed when projected', () => {
+    const projected = departuresAt(flagged('JSQ'), 'GRV', NOW).filter(t => t.projected);
+    expect(projected.length).toBeGreaterThan(0);
+    expect(projected.some(t => t.delayed)).toBe(true);
+    expect(departuresAt(feed, 'GRV', NOW).filter(t => t.projected).some(t => t.delayed)).toBe(false);
+  });
+
+  test('refineArrival picks up a delay flagged after the message was sent', () => {
+    const j = estimateJourney(feed, 'GRV', '33S', { now: NOW });
+    expect(refineArrival(flagged('GRV'), j, NOW).delayed).toBe(true);
+    expect(refineArrival(feed, { ...j, delayed: true }, NOW).delayed).toBe(false);
+  });
+});

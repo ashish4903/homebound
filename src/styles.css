@@ -278,6 +278,16 @@ input[role="switch"]:checked::before { transform: translateX(20px); }
 .mins.due { color: var(--glow-deep); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; animation: due 1.2s ease-in-out infinite; }
 @keyframes due { 50% { opacity: 0.45; } }
 .mins-n { display: inline-block; animation: tick 0.35s ease-out; }
+.mins.delayed, .board .mins.delayed {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--danger);
+  padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.train.is-delayed .line span { opacity: 0.55; }
+.ring-delayed { font-weight: 800; font-size: 0.95rem; color: var(--danger); text-transform: uppercase; letter-spacing: 0.04em; }
+.delay-note {
+  margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; line-height: 1.4;
+  color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
 @keyframes tick { from { transform: translateY(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Loading placeholder */

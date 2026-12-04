@@ -9,6 +9,7 @@ export default function JourneyTicket({ trip, journey, now, loading, walkTo, doo
   const { t, lang } = useLang();
   const color = journey?.color || 'var(--glow-deep)';
   const live = journey?.live;
+  const delayed = live && journey?.delayed;
   const wait = live ? minutesUntil(journey.depart, now) : null;
   const leave = live && walkTo ? minutesUntil(journey.depart - walkTo * 60000, now) : null;
   const ringMin = leave ?? wait;
@@ -16,7 +17,10 @@ export default function JourneyTicket({ trip, journey, now, loading, walkTo, doo
 
   let ringLabel = '';
   let ring = null;
-  if (live) {
+  if (delayed) {
+    ringLabel = t('train.delayedNote');
+    ring = <span className="ring-delayed">{t('train.delayed')}</span>;
+  } else if (live) {
     const n = ringMin;
     ringLabel = leave != null ? (n === 0 ? t('home.leaveNow') : t('home.leaveIn', { n })) : (n === 0 ? t('home.now') : t('home.inMin', { n }));
     ring = (
@@ -44,13 +48,14 @@ export default function JourneyTicket({ trip, journey, now, loading, walkTo, doo
       ) : !journey ? (
         <p className="muted">{t('home.noRoute')}</p>
       ) : (
+        <>
         <div className="ticket-body">
-          <CountdownRing minutes={live ? ringMin : null} label={ringLabel}>{ring}</CountdownRing>
+          <CountdownRing minutes={live && !delayed ? ringMin : null} label={ringLabel}>{ring}</CountdownRing>
           <dl className="ticket-facts">
             {live ? (
               <div>
                 <dt><span className="dot" style={{ background: color }} aria-hidden="true" />{t('home.nextTrain')}</dt>
-                <dd>{journey.projected ? '~' : ''}{clock(journey.depart, lang)}</dd>
+                <dd>{journey.projected || delayed ? '~' : ''}{clock(journey.depart, lang)}</dd>
               </div>
             ) : (
               <p className="muted small no-live">{t('home.noLiveShort')}</p>
@@ -68,6 +73,8 @@ export default function JourneyTicket({ trip, journey, now, loading, walkTo, doo
             {journey.via && <p className="muted small">{t('home.change', { station: shortName(journey.via) })}</p>}
           </dl>
         </div>
+        {delayed && <p className="delay-note" role="status">{t('train.delayedNote')}</p>}
+        </>
       )}
 
       {Number(trip.walkTo) > 0 && (
