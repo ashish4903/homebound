@@ -1,6 +1,7 @@
 import { useLang, LANGS } from '../lib/i18n.js';
 import { isReady, contactReady } from '../lib/storage.js';
 import { shortName } from '../lib/network.js';
+import Icon from './Icon.jsx';
 
 const THEMES = ['auto', 'light', 'dark'];
 
@@ -14,7 +15,7 @@ export default function Settings({ settings, prefs, onPrefs }) {
       <h1>{t('settings.title')}</h1>
 
       <div className="card">
-        <h2 className="card-title">{t('settings.setup')}</h2>
+        <h2 className="card-title with-icon"><Icon name="send" size={18} />{t('settings.setup')}</h2>
         {ready ? (
           <>
             <ul className="plain">
@@ -39,7 +40,7 @@ export default function Settings({ settings, prefs, onPrefs }) {
       </div>
 
       <div className="card">
-        <h2 className="card-title" id="theme-label">{t('settings.theme')}</h2>
+        <h2 className="card-title with-icon" id="theme-label"><Icon name="moon" size={18} />{t('settings.theme')}</h2>
         <div className="segmented" role="radiogroup" aria-labelledby="theme-label">
           {THEMES.map(v => (
             <button key={v} type="button" role="radio" aria-checked={prefs.theme === v} onClick={() => onPrefs({ theme: v })}>
@@ -51,7 +52,7 @@ export default function Settings({ settings, prefs, onPrefs }) {
       </div>
 
       <div className="card">
-        <h2 className="card-title" id="lang-label">{t('settings.language')}</h2>
+        <h2 className="card-title with-icon" id="lang-label"><Icon name="globe" size={18} />{t('settings.language')}</h2>
         <div className="segmented" role="radiogroup" aria-labelledby="lang-label">
           {['', ...LANGS].map(v => (
             <button key={v || 'auto'} type="button" role="radio" aria-checked={(prefs.lang || '') === v} onClick={() => onPrefs({ lang: v })}
@@ -64,10 +65,10 @@ export default function Settings({ settings, prefs, onPrefs }) {
       </div>
 
       <div className="card">
-        <h2 className="card-title">{t('settings.about')}</h2>
+        <h2 className="card-title with-icon"><Icon name="shield" size={18} />{t('settings.about')}</h2>
         <ul className="plain links">
-          <li><a href="#/privacy">{t('foot.privacy')}</a></li>
-          <li><a href="https://github.com/ashish4903/homebound" target="_blank" rel="noopener">{t('foot.source')}</a></li>
+          <li><a className="row-link" href="#/privacy"><Icon name="shield" size={20} /><span>{t('foot.privacy')}</span><Icon name="chevronRight" size={18} /></a></li>
+          <li><a className="row-link" href="https://github.com/ashish4903/homebound" target="_blank" rel="noopener"><Icon name="code" size={20} /><span>{t('foot.source')}</span><Icon name="chevronRight" size={18} /></a></li>
         </ul>
       </div>
     </section>

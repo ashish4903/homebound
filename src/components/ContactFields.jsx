@@ -1,7 +1,9 @@
 import { useId } from 'react';
 import { useLang, LANGS } from '../lib/i18n.js';
+import Icon from './Icon.jsx';
 
 const CHANNELS = ['whatsapp', 'sms', 'share'];
+const CHANNEL_ICON = { whatsapp: 'chat', sms: 'sms', share: 'share' };
 
 // One person (or group) who gets her updates.
 export default function ContactFields({ contact, index, count, isDefault, onChange, onRemove, onDefault }) {
@@ -17,10 +19,11 @@ export default function ContactFields({ contact, index, count, isDefault, onChan
         <input value={contact.name} autoComplete="off" placeholder={t(contact.channel === 'share' ? 'setup.labelPh' : 'setup.namePh')}
           onChange={e => set({ name: e.target.value })} />
       </label>
-      <div className="choice" role="radiogroup" aria-label={t('setup.sendWith')}>
+      <div className="choice cards" role="radiogroup" aria-label={t('setup.sendWith')}>
         {CHANNELS.map(v => (
           <label key={v} className={contact.channel === v ? 'on' : ''}>
             <input type="radio" name={`channel-${contact.id}`} value={v} checked={contact.channel === v} onChange={() => set({ channel: v })} />
+            <Icon name={CHANNEL_ICON[v]} size={20} />
             {t(`setup.${v}`)}
           </label>
         ))}
