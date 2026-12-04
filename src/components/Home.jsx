@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchFeed } from '../lib/feed.js';
-import { estimateJourney, directTrains } from '../lib/eta.js';
+import { estimateJourney, directTrains, withWalk, doorTime } from '../lib/eta.js';
 import { shortName } from '../lib/network.js';
 import { clock, etaMessage, missedMessage, statusMessage, minutesUntil, sendLink, trackUrl } from '../lib/message.js';
 import { currentPosition, pickTrip } from '../lib/nearest.js';
@@ -18,16 +18,21 @@ async function freshFeed() {
   try { return await fetchFeed({ signal: ctrl.signal }); } catch { return null; } finally { clearTimeout(timer); }
 }
 
-function buildText(kind, trip, feed, now, lang) {
+const MIN = 60000;
+// She can't catch a train before she has walked to the station.
+const earliestFor = (trip, atStation, now) => now + (atStation ? 0 : (Number(trip.walkTo) || 0) * MIN);
+
+function buildText(kind, trip, feed, now, lang, atStation) {
   const base = `${location.origin}${location.pathname}`;
   const opts = j => ({ now, lang, trackUrl: j.via ? undefined : trackUrl(base, j) });
+  const earliest = earliestFor(trip, atStation, now);
 
   if (kind === 'missed') {
-    const j = estimateJourney(feed, trip.from, trip.to, { now, skip: 1 });
+    const j = withWalk(estimateJourney(feed, trip.from, trip.to, { now, skip: 1 }), trip);
     return j ? missedMessage(j, opts(j)) : statusMessage('missedNone', trip, lang);
   }
   if (kind === 'eta') {
-    const j = estimateJourney(feed, trip.from, trip.to, { now });
+    const j = withWalk(estimateJourney(feed, trip.from, trip.to, { now, earliest }), trip);
     return etaMessage(j, opts(j));
   }
   return statusMessage(kind, trip, lang);
@@ -39,6 +44,7 @@ export default function Home({ settings, onChange, feed, notify }) {
   const autoSend = useRef(new URLSearchParams(location.search).get('send'));
   const [tripId, setTripId] = useState(() => (trips.find(x => x.id === autoSend.current) ?? trips.find(x => x.id === settings.lastTrip) ?? trips[0]).id);
   const [sending, setSending] = useState('');
+  const [atStation, setAtStation] = useState(false);
 
   const trip = trips.find(x => x.id === tripId) ?? trips[0];
   const who = settings.recipient.name || t('home.them');
@@ -62,12 +68,12 @@ export default function Home({ settings, onChange, feed, notify }) {
     navigator.vibrate?.(12);
     // Fresh data for the moment she taps; if that fails, the data on screen.
     const data = kind === 'eta' || kind === 'missed' ? (await freshFeed()) ?? feed.data : null;
-    const text = buildText(kind, forTrip, data, Date.now(), lang);
+    const text = buildText(kind, forTrip, data, Date.now(), lang, atStation);
     if (settings.lastTrip !== forTrip.id) onChange({ ...settings, lastTrip: forTrip.id });
     notify(t('toast.opening', { channel }));
     location.href = sendLink(settings.channel, settings.recipient.phone, text);
     setTimeout(() => setSending(''), 2500);
-  }, [trip, settings, onChange, feed.data, lang, notify, t, channel]);
+  }, [trip, settings, onChange, feed.data, lang, notify, t, channel, atStation]);
 
   // Home-screen shortcut (?send=home): send straight away.
   useEffect(() => {
@@ -77,9 +83,13 @@ export default function Home({ settings, onChange, feed, notify }) {
     autoSend.current = null;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const journey = trip && estimateJourney(feed.data, trip.from, trip.to, { now });
+  const walkTo = atStation ? 0 : Number(trip.walkTo) || 0;
+  const earliest = earliestFor(trip, atStation, now);
+  const journey = withWalk(estimateJourney(feed.data, trip.from, trip.to, { now, earliest }), trip);
   const upcoming = trip && feed.data ? directTrains(feed.data, trip.from, trip.to, now).slice(0, 4) : [];
   const wait = journey?.live ? minutesUntil(journey.depart, now) : null;
+  const leave = journey?.live && walkTo ? minutesUntil(journey.depart - walkTo * MIN, now) : null;
+  const door = doorTime(journey);
 
   return (
     <section className="home">
@@ -108,16 +118,32 @@ export default function Home({ settings, onChange, feed, notify }) {
                   {t('home.nextTrain')} {journey.projected ? '~' : ''}{clock(journey.depart, lang)}
                 </p>
                 <p className="arrive">{t('home.arrive')} <strong>{clock(journey.arrive, lang)}</strong></p>
+                {door && <p className="door">{t(journey.kind === 'work' ? 'home.doorWork' : 'home.doorHome')} <strong>{clock(door, lang)}</strong></p>}
                 {journey.via && <p className="muted small">{t('home.change', { station: shortName(journey.via) })}</p>}
               </div>
-              <p className="countdown" aria-label={wait === 0 ? t('home.now') : t('home.inMin', { n: wait })}>
-                {wait === 0 ? <span className="countdown-now">{t('home.now')}</span> : <><span key={wait} className="mins-n">{wait}</span><span className="countdown-u">min</span></>}
-              </p>
+              {leave != null ? (
+                <p className="countdown leave" aria-label={leave === 0 ? t('home.leaveNow') : t('home.leaveIn', { n: leave })}>
+                  {leave === 0 ? <><span className="countdown-k">{t('home.leave')}</span><span className="countdown-now">{t('home.now')}</span></> : <><span className="countdown-k">{t('home.leaveLabel')}</span><span key={leave} className="mins-n">{leave}</span><span className="countdown-u">min</span></>}
+                </p>
+              ) : (
+                <p className="countdown" aria-label={wait === 0 ? t('home.now') : t('home.inMin', { n: wait })}>
+                  {wait === 0 ? <span className="countdown-now">{t('home.now')}</span> : <><span key={wait} className="mins-n">{wait}</span><span className="countdown-u">min</span></>}
+                </p>
+              )}
             </div>
           ) : journey ? (
-            <p className="muted">{t('home.noLive', { n: minutesUntil(journey.arrive, journey.depart) })}</p>
+            <>
+              <p className="muted">{t('home.noLive', { n: minutesUntil(journey.arrive, journey.depart) })}</p>
+              {door && <p className="door">{t(journey.kind === 'work' ? 'home.doorWork' : 'home.doorHome')} <strong>{clock(door, lang)}</strong></p>}
+            </>
           ) : (
             <p className="muted">{t('home.noRoute')}</p>
+          )}
+          {Number(trip.walkTo) > 0 && (
+            <label className="check at-station">
+              <input type="checkbox" checked={atStation} onChange={e => setAtStation(e.target.checked)} />
+              <span>{t('home.atStation', { station: shortName(trip.from) })}</span>
+            </label>
           )}
         </div>
 
@@ -137,7 +163,7 @@ export default function Home({ settings, onChange, feed, notify }) {
         <div className="card">
           <h2 className="card-title">{t('home.nextTrains', { station: shortName(trip.to) })}</h2>
           {feed.loading ? <Skeleton lines={3} /> : upcoming.length ? (
-            <ul className="trains">{upcoming.map(x => <TrainRow key={`${x.headSign}${x.depart}`} train={x} now={now} />)}</ul>
+            <ul className="trains">{upcoming.map(x => <TrainRow key={`${x.headSign}${x.depart}`} train={x} now={now} dim={x.depart < earliest - 30000} />)}</ul>
           ) : <p className="muted small">{t('home.noTrains')}</p>}
         </div>
         <p className="muted small center tip">{t('home.tip')}</p>

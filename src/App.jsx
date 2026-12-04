@@ -7,20 +7,21 @@ import { useFeed } from './lib/useFeed.js';
 import Home from './components/Home.jsx';
 import Setup from './components/Setup.jsx';
 import Settings from './components/Settings.jsx';
+import Board from './components/Board.jsx';
 import TrackView from './components/TrackView.jsx';
 import Privacy from './components/Privacy.jsx';
 import Footer from './components/Footer.jsx';
 import TabBar from './components/TabBar.jsx';
 import Toast from './components/Toast.jsx';
 
-// Hash routes: #/ (send), #/setup, #/settings, #/track?..., #/privacy
+// Hash routes: #/ (send, or the board before setup), #/board[/<code>], #/setup, #/settings, #/track?..., #/privacy
 function readRoute() {
   const hash = location.hash.replace(/^#/, '') || '/';
   const [path, query = ''] = hash.split('?');
   return { path, query };
 }
 
-const LIVE_ROUTES = ['/', '/track'];
+const isLive = path => path === '/' || path === '/track' || path.startsWith('/board');
 
 export default function App() {
   const [route, setRoute] = useState(readRoute);
@@ -31,7 +32,7 @@ export default function App() {
   const lang = dictionaries[prefs.lang] ? prefs.lang : detectLang();
 
   useTheme(prefs.theme);
-  const feed = useFeed(LIVE_ROUTES.includes(route.path));
+  const feed = useFeed(isLive(route.path));
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
@@ -49,6 +50,8 @@ export default function App() {
   if (route.path === '/track') page = <TrackView query={route.query} feed={feed} />;
   else if (route.path === '/privacy') page = <Privacy onClear={() => { clearSettings(); clearPrefs(); setSettings(null); setPrefs(defaultPrefs()); }} />;
   else if (route.path === '/settings') page = <Settings settings={settings} prefs={prefs} onPrefs={updatePrefs} />;
+  else if (route.path.startsWith('/board')) page = <Board code={route.path.split('/')[2]} feed={feed} prefs={prefs} onPrefs={updatePrefs} showCta={!ready} />;
+  else if (route.path === '/' && !ready) page = <Board feed={feed} prefs={prefs} onPrefs={updatePrefs} showCta />;
   else if (route.path === '/setup' || !ready) page = <Setup initial={settings} onSave={next => { updateSettings(next); location.hash = '#/'; }} />;
   else page = <Home settings={settings} onChange={updateSettings} feed={feed} notify={notify} />;
 
@@ -60,7 +63,7 @@ export default function App() {
             <img src="/icon.svg" alt="" width="30" height="30" />
             <span>Homebound</span>
           </a>
-          <TabBar path={route.path} />
+          <TabBar path={route.path} ready={ready} />
         </header>
         <main>{page}</main>
         <Footer />

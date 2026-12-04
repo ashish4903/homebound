@@ -243,3 +243,37 @@ main { flex: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ----- Leave-by and door-to-door ----- */
+.door { color: var(--muted); }
+.door strong { color: var(--heading); }
+.countdown-k { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.leave .mins-n { color: var(--glow-deep); }
+.at-station { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.with-unit { display: flex; align-items: center; gap: 8px; }
+.with-unit input { flex: 1; min-width: 0; }
+.unit { color: var(--muted); }
+
+/* ----- Departures board ----- */
+.board-head { display: flex; gap: 10px; align-items: stretch; margin-bottom: 12px; }
+.station-pick { flex: 1; margin: 0; }
+.station-pick select { font-size: 1.15rem; font-weight: 800; color: var(--heading); background: var(--surface); box-shadow: var(--shadow); min-height: 52px; }
+.star {
+  width: 52px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); cursor: pointer; display: grid; place-items: center; box-shadow: var(--shadow);
+}
+.star.on { color: var(--glow-deep); }
+.favs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+.favs a {
+  flex: none; min-height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); text-decoration: none; font-weight: 600; font-size: 0.92rem;
+}
+.favs a[aria-current="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.board-cols .card { margin-bottom: 12px; }
+.cta { background: linear-gradient(160deg, color-mix(in srgb, var(--glow) 22%, var(--surface)), var(--surface)); }
+.cta .button { margin-top: 8px; }
+
+@media (min-width: 768px) {
+  .board { max-width: 860px; margin: 0 auto; }
+  .board-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+}

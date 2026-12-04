@@ -14,6 +14,7 @@
   ],
   "shortcuts": [
     { "name": "Send ETA: going home", "short_name": "Going home", "url": "/?send=home", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Send ETA: going to work", "short_name": "Going to work", "url": "/?send=work", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Send ETA: going to work", "short_name": "Going to work", "url": "/?send=work", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Live trains", "short_name": "Live trains", "url": "/#/board", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

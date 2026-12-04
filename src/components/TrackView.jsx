@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { parseTrack, clock, minutesUntil } from '../lib/message.js';
-import { refineArrival } from '../lib/eta.js';
+import { refineArrival, doorTime } from '../lib/eta.js';
 import { shortName } from '../lib/network.js';
 import { useLang } from '../lib/i18n.js';
 
@@ -42,6 +42,7 @@ export default function TrackView({ query, feed }) {
         <p className="big"><span key={mins} className="num mins-n">{mins}</span> min</p>
       )}
       <p>{t('track.arriving')} <strong>{clock(journey.arrive, lang)}</strong></p>
+      {doorTime(journey) && <p>{t(journey.kind === 'work' ? 'track.doorWork' : 'track.doorHome')} <strong>{clock(doorTime(journey), lang)}</strong></p>}
       <p className="muted">
         {t(departed ? 'track.left' : 'track.leaves', { station: from, time: clock(journey.depart, lang) })}
         {journey.via && ` · ${t('track.changeAt', { station: shortName(journey.via) })}`}

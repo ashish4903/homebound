@@ -6,8 +6,8 @@ export const emptySettings = () => ({
   recipient: { name: '', phone: '' },
   channel: 'whatsapp',
   trips: [
-    { id: 'home', label: 'Going home', from: '', to: '' },
-    { id: 'work', label: 'Going to work', from: '', to: '' },
+    { id: 'home', label: 'Going home', from: '', to: '', walkTo: 0, walkFrom: 0 },
+    { id: 'work', label: 'Going to work', from: '', to: '', walkTo: 0, walkFrom: 0 },
   ],
   lastTrip: 'home',
 });

@@ -17,15 +17,16 @@ export function etaMessage(journey, { now = Date.now(), trackUrl, lang = 'en', m
   const to = shortName(journey.to);
   const change = journey.via ? t('msg.change', { station: shortName(journey.via) }) : '';
   const lead = t(missed ? 'msg.leadMissed' : 'msg.lead');
+  const door = journey.walkFrom ? t(`msg.door${journey.kind === 'work' ? 'Work' : 'Home'}`, { time: clock(journey.arrive + journey.walkFrom * 60000, lang) }) : '';
   let text;
 
   if (journey.live) {
     const n = minutesUntil(journey.depart, now);
     const when = n <= 0 ? t('msg.whenNow') : t(journey.projected ? 'msg.whenAround' : 'msg.whenAt', { time: clock(journey.depart, lang), n });
-    text = t('msg.live', { lead, from, to, when, arrive: clock(journey.arrive, lang), change });
+    text = t('msg.live', { lead, from, to, when, arrive: clock(journey.arrive, lang), change, door });
   } else {
     const n = minutesUntil(journey.arrive, journey.depart);
-    text = t('msg.usual', { lead, from, to, change, n, arrive: clock(journey.arrive, lang) });
+    text = t('msg.usual', { lead, from, to, change, n, arrive: clock(journey.arrive, lang), door });
   }
 
   return trackUrl ? `${text}\n${t('msg.track', { url: trackUrl })}` : text;
@@ -62,6 +63,7 @@ export function trackUrl(base, journey) {
   if (journey.via) p.set('v', journey.via);
   if (journey.pattern != null) p.set('p', String(journey.pattern));
   if (journey.live) p.set('l', '1');
+  if (journey.walkFrom) { p.set('w', String(journey.walkFrom)); p.set('k', journey.kind === 'work' ? 'w' : 'h'); }
   return `${base}#/track?${p}`;
 }
 
@@ -81,5 +83,7 @@ export function parseTrack(query) {
     arrive: arrive * 1000,
     pattern: num('p'),
     live: p.get('l') === '1',
+    walkFrom: Math.min(num('w') ?? 0, 120),
+    kind: p.get('k') === 'w' ? 'work' : 'home',
   };
 }
