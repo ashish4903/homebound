@@ -1,0 +1,62 @@
+[
+ {
+  "ebid": 2892232587764148,
+  "ebmid": 2892370026712000,
+  "messageid": 107142,
+  "sentdate2": "/Date(1796404552639)/",
+  "SentDate": "12/04/2026",
+  "NumSent": 0,
+  "SentTime": "17:15:52",
+  "SentTo": "PATH",
+  "MessageCategory": "",
+  "Subject": "Women's restroom at WTC reopened",
+  "SentMessage": "12:15 PM: Women's restroom at WTC reopened.",
+  "TemplateName": "PATH - Restroom / Restrooms - Bathroom/Bathrooms Closure",
+  "state": "Closed"
+ },
+ {
+  "ebid": 2892232587764148,
+  "ebmid": 2892232587754887,
+  "messageid": 107141,
+  "sentdate2": "/Date(1796403296049)/",
+  "SentDate": "12/04/2026",
+  "NumSent": 0,
+  "SentTime": "16:54:56",
+  "SentTo": "PATH",
+  "MessageCategory": "",
+  "Subject": "Women's restroom at WTC temporarily out of service",
+  "SentMessage": "11:54 AM: Women's restroom at WTC temporarily out of service. Add'l restrooms within Oculus. https://www.explorewtc.com/en/local/plan-your-visit/restrooms-hours---other-services.html We appreciate your understanding as we work to resolve this issue.",
+  "TemplateName": "PATH - Restroom / Restrooms - Bathroom/Bathrooms Closure",
+  "state": "Closed"
+ },
+ {
+  "ebid": 2892266947500809,
+  "ebmid": 2891098716388649,
+  "messageid": 107138,
+  "sentdate2": "/Date(1796395045844)/",
+  "SentDate": "12/04/2026",
+  "NumSent": 0,
+  "SentTime": "14:37:25",
+  "SentTo": "PATH",
+  "MessageCategory": "",
+  "Subject": "PATHAlert Final Update: Signal Problems",
+  "SentMessage": "09:37 AM: NWK-WTC resuming normal service. The earlier signal problem has been resolved.",
+  "TemplateName": "PATH - Signal Problem",
+  "state": "Closed"
+ },
+ {
+  "ebid": 2892266947500809,
+  "ebmid": 2892266947492890,
+  "messageid": 107137,
+  "sentdate2": "/Date(1796393992100)/",
+  "SentDate": "12/04/2026",
+  "NumSent": 0,
+  "SentTime": "14:19:52",
+  "SentTo": "PATH",
+  "MessageCategory": "",
+  "Subject": "PATHAlert: Signal Problem",
+  "SentMessage": "09:19 AM: NWK-WTC delayed. Dispatch has reported signal problem between HAR, JSQ.\n\nAlternate Travel: https://www.panynj.gov/path_alt",
+  "TemplateName": "PATH - Signal Problem",
+  "state": "Closed"
+ }
+]

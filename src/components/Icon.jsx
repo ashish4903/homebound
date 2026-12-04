@@ -10,6 +10,7 @@ const PATHS = {
   chevron: 'm6 9 6 6 6-6',
   chevronRight: 'm9 6 6 6-6 6',
   undo: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+  alert: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
   clock: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   hourglass: 'M6 2h12M6 22h12M7 2v3a5 5 0 0 0 10 0V2M7 22v-3a5 5 0 0 1 10 0v3',
   home: 'M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6',

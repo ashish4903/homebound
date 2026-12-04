@@ -7,6 +7,7 @@ import { useLang } from '../lib/i18n.js';
 import RouteLine from './RouteLine.jsx';
 import CountdownRing from './CountdownRing.jsx';
 import Icon from './Icon.jsx';
+import AlertBanner from './AlertBanner.jsx';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -17,7 +18,7 @@ function Countdown({ ms }) {
   return <span className="num" role="timer">{m}:{pad(total % 60)}</span>;
 }
 
-export default function TrackView({ query, feed }) {
+export default function TrackView({ query, feed, alerts }) {
   const { t, lang } = useLang();
   const initial = useMemo(() => parseTrack(query), [query]);
   const [journey, setJourney] = useState(initial);
@@ -69,6 +70,8 @@ export default function TrackView({ query, feed }) {
         <p className="greet">{state === 'arrived' ? t('track.done', { station: to }) : stateText}</p>
         <p className="head-sub">{from} → {to}</p>
       </div>
+
+      {state !== 'arrived' && <AlertBanner alerts={alerts} about={journey} now={now} />}
 
       <div className={`card track ${state}`} aria-live="polite">
         {state === 'arrived' ? (

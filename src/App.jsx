@@ -4,6 +4,7 @@ import { loadPrefs, savePrefs, clearPrefs, defaultPrefs } from './lib/prefs.js';
 import { LangContext, detectLang, dictionaries } from './lib/i18n.js';
 import { useTheme } from './lib/theme.js';
 import { useFeed } from './lib/useFeed.js';
+import { useAlerts } from './lib/useAlerts.js';
 import Home from './components/Home.jsx';
 import Setup from './components/Setup.jsx';
 import Settings from './components/Settings.jsx';
@@ -35,6 +36,7 @@ export default function App() {
 
   useTheme(prefs.theme);
   const feed = useFeed(isLive(route.path));
+  const alerts = useAlerts(isLive(route.path));
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
@@ -49,13 +51,13 @@ export default function App() {
   const updateSettings = next => { saveSettings(next); setSettings(next); };
 
   let page;
-  if (route.path === '/track') page = <TrackView query={route.query} feed={feed} />;
+  if (route.path === '/track') page = <TrackView query={route.query} feed={feed} alerts={alerts} />;
   else if (route.path === '/privacy') page = <Privacy onClear={() => { clearSettings(); clearPrefs(); setSettings(null); setPrefs(defaultPrefs()); }} />;
   else if (route.path === '/settings') page = <Settings settings={settings} prefs={prefs} onPrefs={updatePrefs} />;
-  else if (route.path.startsWith('/board')) page = <Board code={route.path.split('/')[2]} feed={feed} prefs={prefs} onPrefs={updatePrefs} showCta={!ready} />;
-  else if (route.path === '/' && !ready) page = <Board feed={feed} prefs={prefs} onPrefs={updatePrefs} showCta />;
+  else if (route.path.startsWith('/board')) page = <Board code={route.path.split('/')[2]} feed={feed} alerts={alerts} prefs={prefs} onPrefs={updatePrefs} showCta={!ready} />;
+  else if (route.path === '/' && !ready) page = <Board feed={feed} alerts={alerts} prefs={prefs} onPrefs={updatePrefs} showCta />;
   else if (route.path === '/setup' || !ready) page = <Setup initial={settings} onSave={next => { updateSettings(next); location.hash = '#/'; }} />;
-  else page = <Home settings={settings} onChange={updateSettings} feed={feed} notify={notify} />;
+  else page = <Home settings={settings} onChange={updateSettings} feed={feed} alerts={alerts} notify={notify} />;
 
   return (
     <LangContext.Provider value={lang}>

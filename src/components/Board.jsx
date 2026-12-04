@@ -4,6 +4,7 @@ import { stations, stationByCode, shortName } from '../lib/network.js';
 import { currentPosition, nearestStation } from '../lib/nearest.js';
 import { useLang } from '../lib/i18n.js';
 import Icon from './Icon.jsx';
+import AlertBanner from './AlertBanner.jsx';
 import Skeleton from './Skeleton.jsx';
 import TrainRow from './TrainRow.jsx';
 
@@ -20,7 +21,7 @@ function Updated({ feed }) {
   return <p className="muted small">{s < 10 ? t('board.justNow') : s < 60 ? t('board.updated', { n: s }) : t('board.updatedMin', { n: Math.round(s / 60) })}</p>;
 }
 
-export default function Board({ code: routeCode, feed, prefs, onPrefs, showCta }) {
+export default function Board({ code: routeCode, feed, alerts, prefs, onPrefs, showCta }) {
   const { t } = useLang();
   const pickId = useId();
   const code = stationByCode[routeCode] ? routeCode : stationByCode[prefs.station] ? prefs.station : prefs.favorites[0] ?? 'GRV';
@@ -70,6 +71,8 @@ export default function Board({ code: routeCode, feed, prefs, onPrefs, showCta }
           ))}
         </div>
       )}
+
+      <AlertBanner alerts={alerts} about={{ from: code }} now={feed.now} />
 
       {/* Below the station controls, which are styled to sit on the sky band. */}
       {showCta && (
