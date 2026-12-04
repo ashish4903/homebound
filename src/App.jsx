@@ -1,53 +1,71 @@
-import { useEffect, useState } from 'react';
-import { loadSettings, saveSettings, isReady } from './lib/storage.js';
+import { useCallback, useEffect, useState } from 'react';
+import { loadSettings, saveSettings, clearSettings, isReady } from './lib/storage.js';
+import { loadPrefs, savePrefs, clearPrefs, defaultPrefs } from './lib/prefs.js';
+import { LangContext, detectLang, dictionaries } from './lib/i18n.js';
+import { useTheme } from './lib/theme.js';
+import { useFeed } from './lib/useFeed.js';
 import Home from './components/Home.jsx';
 import Setup from './components/Setup.jsx';
+import Settings from './components/Settings.jsx';
 import TrackView from './components/TrackView.jsx';
 import Privacy from './components/Privacy.jsx';
 import Footer from './components/Footer.jsx';
+import TabBar from './components/TabBar.jsx';
+import Toast from './components/Toast.jsx';
 
-// Hash routes: #/ (home), #/setup, #/track?..., #/privacy
+// Hash routes: #/ (send), #/setup, #/settings, #/track?..., #/privacy
 function readRoute() {
   const hash = location.hash.replace(/^#/, '') || '/';
   const [path, query = ''] = hash.split('?');
   return { path, query };
 }
 
+const LIVE_ROUTES = ['/', '/track'];
+
 export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [settings, setSettings] = useState(loadSettings);
+  const [prefs, setPrefs] = useState(loadPrefs);
+  const [toast, setToast] = useState(null);
+  const ready = isReady(settings);
+  const lang = dictionaries[prefs.lang] ? prefs.lang : detectLang();
 
+  useTheme(prefs.theme);
+  const feed = useFeed(LIVE_ROUTES.includes(route.path));
+
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     const onHash = () => { setRoute(readRoute()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const save = next => {
-    saveSettings(next);
-    setSettings(next);
-    location.hash = '#/';
-  };
+  const notify = useCallback(text => setToast({ text, id: Date.now() }), []);
+  const hideToast = useCallback(() => setToast(null), []);
+  const updatePrefs = patch => setPrefs(p => { const next = { ...p, ...patch }; savePrefs(next); return next; });
+  const updateSettings = next => { saveSettings(next); setSettings(next); };
 
   let page;
-  if (route.path === '/track') page = <TrackView query={route.query} />;
-  else if (route.path === '/privacy') page = <Privacy onCleared={() => setSettings(null)} />;
-  else if (route.path === '/setup' || !isReady(settings)) page = <Setup initial={settings} onSave={save} />;
-  else page = <Home settings={settings} onChange={next => { saveSettings(next); setSettings(next); }} />;
+  if (route.path === '/track') page = <TrackView query={route.query} feed={feed} />;
+  else if (route.path === '/privacy') page = <Privacy onClear={() => { clearSettings(); clearPrefs(); setSettings(null); setPrefs(defaultPrefs()); }} />;
+  else if (route.path === '/settings') page = <Settings settings={settings} prefs={prefs} onPrefs={updatePrefs} />;
+  else if (route.path === '/setup' || !ready) page = <Setup initial={settings} onSave={next => { updateSettings(next); location.hash = '#/'; }} />;
+  else page = <Home settings={settings} onChange={updateSettings} feed={feed} notify={notify} />;
 
   return (
-    <div className="app">
-      <header className="top">
-        <a href="#/" className="brand" aria-label="Homebound home">
-          <img src="/icon.svg" alt="" width="28" height="28" />
-          <span>Homebound</span>
-        </a>
-        {route.path !== '/track' && isReady(settings) && route.path !== '/setup' && (
-          <a href="#/setup" className="top-link">Settings</a>
-        )}
-      </header>
-      <main>{page}</main>
-      <Footer />
-    </div>
+    <LangContext.Provider value={lang}>
+      <div className="app">
+        <header className="top">
+          <a href="#/" className="brand" aria-label="Homebound">
+            <img src="/icon.svg" alt="" width="30" height="30" />
+            <span>Homebound</span>
+          </a>
+          <TabBar path={route.path} />
+        </header>
+        <main>{page}</main>
+        <Footer />
+      </div>
+      <Toast toast={toast} onDone={hideToast} />
+    </LangContext.Provider>
   );
 }

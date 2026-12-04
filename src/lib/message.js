@@ -1,41 +1,40 @@
 import { shortName } from './network.js';
+import { translate, LOCALES } from './i18n.js';
 
 const TZ = 'America/New_York';
-const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+const formats = {};
+const timeFmt = lang => (formats[lang] ??= new Intl.DateTimeFormat(LOCALES[lang] ?? 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ }));
 
-export const clock = ms => timeFmt.format(new Date(ms));
+// Times are always shown in New York time, whatever the phone's time zone.
+export const clock = (ms, lang = 'en') => timeFmt(lang).format(new Date(ms));
 export const minutesUntil = (ms, now = Date.now()) => Math.max(0, Math.round((ms - now) / 60000));
 
 // ----- Message text -----
 
-export function etaMessage(journey, { now = Date.now(), trackUrl } = {}) {
+export function etaMessage(journey, { now = Date.now(), trackUrl, lang = 'en', missed = false } = {}) {
+  const t = (key, vars) => translate(lang, key, vars);
   const from = shortName(journey.from);
   const to = shortName(journey.to);
-  const change = journey.via ? ` (changing at ${shortName(journey.via)})` : '';
+  const change = journey.via ? t('msg.change', { station: shortName(journey.via) }) : '';
+  const lead = t(missed ? 'msg.leadMissed' : 'msg.lead');
   let text;
 
   if (journey.live) {
-    const wait = minutesUntil(journey.depart, now);
-    const at = journey.projected ? 'around' : 'at';
-    const when = wait <= 0 ? 'now' : `${at} ${clock(journey.depart)} (in ${wait} min)`;
-    text = `On my way 🚆 My train from ${from} leaves ${when}. I should reach ${to} around ${clock(journey.arrive)}${change}.`;
+    const n = minutesUntil(journey.depart, now);
+    const when = n <= 0 ? t('msg.whenNow') : t(journey.projected ? 'msg.whenAround' : 'msg.whenAt', { time: clock(journey.depart, lang), n });
+    text = t('msg.live', { lead, from, to, when, arrive: clock(journey.arrive, lang), change });
   } else {
-    const ride = minutesUntil(journey.arrive, journey.depart);
-    text = `On my way 🚆 Heading from ${from} to ${to} now${change}. It usually takes about ${ride} min, so around ${clock(journey.arrive)}.`;
+    const n = minutesUntil(journey.arrive, journey.depart);
+    text = t('msg.usual', { lead, from, to, change, n, arrive: clock(journey.arrive, lang) });
   }
 
-  return trackUrl ? `${text}\nTrack it: ${trackUrl}` : text;
+  return trackUrl ? `${text}\n${t('msg.track', { url: trackUrl })}` : text;
 }
 
-export const STATUS = {
-  delayed: () => 'My train is delayed 😕 I will send a new time soon.',
-  station: journey => `Reached ${shortName(journey.from)}, getting on the next train.`,
-  late: () => 'Running about 10 min late, sorry!',
-  arrived: journey => `Reached ${shortName(journey.to)} 🙌`,
-};
+export const missedMessage = (journey, opts = {}) => etaMessage(journey, { ...opts, missed: true });
 
-export function missedMessage(journey, opts) {
-  return etaMessage(journey, opts).replace(/^On my way 🚆/, 'Missed that one 😅 Taking the next train.');
+export function statusMessage(kind, trip, lang = 'en') {
+  return translate(lang, `status.${kind}`, { from: shortName(trip.from), to: shortName(trip.to) });
 }
 
 // ----- Links -----
