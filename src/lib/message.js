@@ -24,6 +24,7 @@ export function etaMessage(journey, { now = Date.now(), trackUrl, lang = 'en', m
     const n = minutesUntil(journey.depart, now);
     const when = n <= 0 ? t('msg.whenNow') : t(journey.projected ? 'msg.whenAround' : 'msg.whenAt', { time: clock(journey.depart, lang), n });
     text = t('msg.live', { lead, from, to, when, arrive: clock(journey.arrive, lang), change, door });
+    if (journey.delayed) text += t('msg.delayed');
   } else {
     const n = minutesUntil(journey.arrive, journey.depart);
     text = t('msg.usual', { lead, from, to, change, n, arrive: clock(journey.arrive, lang), door });
@@ -63,6 +64,7 @@ export function trackUrl(base, journey) {
   if (journey.via) p.set('v', journey.via);
   if (journey.pattern != null) p.set('p', String(journey.pattern));
   if (journey.live) p.set('l', '1');
+  if (journey.delayed) p.set('x', '1');
   if (journey.walkFrom) { p.set('w', String(journey.walkFrom)); p.set('k', journey.kind === 'work' ? 'w' : 'h'); }
   return `${base}#/track?${p}`;
 }
@@ -83,6 +85,7 @@ export function parseTrack(query) {
     arrive: arrive * 1000,
     pattern: num('p'),
     live: p.get('l') === '1',
+    delayed: p.get('x') === '1',
     walkFrom: Math.min(num('w') ?? 0, 120),
     kind: p.get('k') === 'w' ? 'work' : 'home',
   };

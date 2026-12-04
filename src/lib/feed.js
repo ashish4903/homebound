@@ -40,6 +40,8 @@ export function trainsAt(feed, code, now = Date.now()) {
         colors: String(m.lineColor || '').split(',').filter(Boolean).map(c => `#${c.toUpperCase()}`),
         direction: dest.label,
         depart: updated + seconds * 1000,
+        // The feed says "Delayed" instead of "5 min" when PATH flags a train.
+        delayed: /delay/i.test(m.arrivalTimeMessage || ''),
       });
     }
   }

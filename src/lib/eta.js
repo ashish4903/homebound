@@ -31,6 +31,7 @@ const toJourneyTrain = (t, match, depart, projected) => ({
   color: t.colors[t.colors.length - 1] ?? match.pattern.color,
   pattern: match.index,
   projected,
+  delayed: Boolean(t.delayed),
 });
 
 /**
@@ -105,6 +106,7 @@ export function estimateJourney(feed, from, to, { now = Date.now(), skip = 0, ea
         headSign: legA.headSign,
         color: legA.color,
         pattern: legA.pattern,
+        delayed: Boolean(legA.delayed || legB?.delayed),
       };
     }
   }
@@ -147,7 +149,7 @@ export function refineArrival(feed, journey, now = Date.now(), net = network) {
     if (!match) return journey;
     const arrive = match.depart + (offset(j) - offset(k)) * MIN;
     const depart = k === i ? match.depart : journey.depart;
-    return { ...journey, depart, arrive, live: true };
+    return { ...journey, depart, arrive, live: true, delayed: match.delayed };
   }
   return journey;
 }

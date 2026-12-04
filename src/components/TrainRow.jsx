@@ -6,7 +6,7 @@ export default function TrainRow({ train, now, dim = false, first = false }) {
   const { t, lang } = useLang();
   const colors = train.colors?.length ? train.colors : [train.color].filter(Boolean);
   return (
-    <li className={`train${dim ? ' dim' : ''}${first && !dim ? ' first' : ''}`}>
+    <li className={`train${dim ? ' dim' : ''}${first && !dim ? ' first' : ''}${train.delayed ? ' is-delayed' : ''}`}>
       <span className="line" aria-hidden="true">
         {colors.map(c => <span key={c} style={{ background: c }} />)}
       </span>
@@ -18,7 +18,10 @@ export default function TrainRow({ train, now, dim = false, first = false }) {
           {first && !dim && <span className="tag next">{t('train.next')}</span>}
         </span>
       </span>
-      <Minutes at={train.depart} now={now} />
+      {/* Like the station screens: PATH's "Delayed" replaces the countdown. */}
+      {train.delayed
+        ? <span className="mins delayed" title={t('train.delayedNote')}>{t('train.delayed')}</span>
+        : <Minutes at={train.depart} now={now} />}
     </li>
   );
 }

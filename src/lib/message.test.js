@@ -85,7 +85,7 @@ describe('track link', () => {
   test('round-trips through the URL', () => {
     const url = trackUrl('https://homebound.app/', { ...live, via: 'JSQ' });
     const back = parseTrack(url.split('#/track?')[1]);
-    expect(back).toEqual({ from: 'GRV', to: '33S', via: 'JSQ', depart, arrive, pattern: 2, live: true, walkFrom: 0, kind: 'home' });
+    expect(back).toEqual({ from: 'GRV', to: '33S', via: 'JSQ', depart, arrive, pattern: 2, live: true, delayed: false, walkFrom: 0, kind: 'home' });
   });
 
   test('carries the walk at the far end', () => {
@@ -97,5 +97,28 @@ describe('track link', () => {
     expect(parseTrack('f=GRV')).toBeNull();
     expect(parseTrack('f=<script>&t=33S&d=1&a=2')).toBeNull();
     expect(parseTrack('f=GRV&t=33S&d=abc&a=2')).toBeNull();
+  });
+});
+
+describe('delayed trains', () => {
+  const delayed = { ...live, delayed: true };
+
+  test('the message says PATH shows the train as delayed', () => {
+    expect(etaMessage(delayed, { now })).toBe(
+      'On my way 🚆 My train from Grove St leaves at 6:19 PM (in 3 min). I should reach 33rd St around 6:43 PM. PATH shows my train as delayed, so this may change.',
+    );
+    expect(etaMessage(delayed, { now, lang: 'es' })).toContain('PATH marca mi tren como retrasado');
+  });
+
+  test('the note comes before the track link', () => {
+    const lines = etaMessage(delayed, { now, trackUrl: 'https://x.app/#/track?f=GRV' }).split('\n');
+    expect(lines[0]).toMatch(/delayed, so this may change\.$/);
+    expect(lines[1]).toBe('Track it: https://x.app/#/track?f=GRV');
+  });
+
+  test('the track link carries the flag', () => {
+    const q = trackUrl('https://x.app/', delayed).split('?')[1];
+    expect(parseTrack(q).delayed).toBe(true);
+    expect(parseTrack(trackUrl('https://x.app/', live).split('?')[1]).delayed).toBe(false);
   });
 });

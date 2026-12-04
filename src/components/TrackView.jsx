@@ -85,6 +85,7 @@ export default function TrackView({ query, feed }) {
           {door && <div><dt>{t(journey.kind === 'work' ? 'track.doorWork' : 'track.doorHome')}</dt><dd>{clock(door, lang)}</dd></div>}
           <div><dt>{t(state === 'waiting' ? 'track.leavesShort' : 'track.leftShort', { station: from })}</dt><dd>{clock(journey.depart, lang)}</dd></div>
         </dl>
+        {journey.delayed && state !== 'arrived' && <p className="delay-note" role="status">{t('train.delayedNote')}</p>}
         <p className="muted small">
           <span className="pulse" aria-hidden="true" /> {t(journey.live ? 'track.live' : 'track.usual')}
           {feed.updated && ` · ${t('track.checked', { time: clock(feed.updated, lang) })}`}
