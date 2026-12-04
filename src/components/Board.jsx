@@ -50,14 +50,6 @@ export default function Board({ code: routeCode, feed, prefs, onPrefs, showCta }
 
   return (
     <section className="board">
-      {showCta && (
-        <div className="card cta">
-          <h2 className="card-title">{t('board.ctaTitle')}</h2>
-          <p className="muted">{t('board.ctaText')}</p>
-          <a className="button primary" href="#/setup">{t('board.ctaBtn')}</a>
-        </div>
-      )}
-
       <div className="board-head">
         <label className="field station-pick" htmlFor={pickId}>
           <span className="sr-only">{t('board.station')}</span>
@@ -76,6 +68,15 @@ export default function Board({ code: routeCode, feed, prefs, onPrefs, showCta }
           {prefs.favorites.map(c => (
             <a key={c} href={`#/board/${c}`} aria-current={c === code ? 'true' : undefined} onClick={() => onPrefs({ station: c })}>{shortName(c)}</a>
           ))}
+        </div>
+      )}
+
+      {/* Below the station controls, which are styled to sit on the sky band. */}
+      {showCta && (
+        <div className="card cta">
+          <h2 className="card-title">{t('board.ctaTitle')}</h2>
+          <p className="muted">{t('board.ctaText')}</p>
+          <a className="button primary" href="#/setup">{t('board.ctaBtn')}</a>
         </div>
       )}
 
