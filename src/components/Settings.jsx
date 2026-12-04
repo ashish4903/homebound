@@ -1,5 +1,5 @@
 import { useLang } from '../lib/i18n.js';
-import { isReady } from '../lib/storage.js';
+import { isReady, contactReady } from '../lib/storage.js';
 import { shortName } from '../lib/network.js';
 
 const THEMES = ['auto', 'light', 'dark'];
@@ -17,7 +17,14 @@ export default function Settings({ settings, prefs, onPrefs }) {
         <h2 className="card-title">{t('settings.setup')}</h2>
         {ready ? (
           <>
-            <p>{t('settings.summary', { who: settings.recipient.name || settings.recipient.phone, channel: t(`channel.${settings.channel}`) })}</p>
+            <ul className="plain">
+              {settings.contacts.filter(contactReady).map(c => (
+                <li key={c.id}>
+                  {t('settings.summary', { who: c.name || c.phone, channel: t(`channel.${c.channel}`) })}
+                  {settings.contacts.length > 1 && c.id === settings.defaultContact && <span className="badge">{t('settings.default')}</span>}
+                </li>
+              ))}
+            </ul>
             <ul className="plain">
               {trips.map(x => <li key={x.id}><span className="muted">{t(`trip.${x.id}`)}:</span> {shortName(x.from)} → {shortName(x.to)}</li>)}
             </ul>

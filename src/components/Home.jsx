@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchFeed } from '../lib/feed.js';
 import { estimateJourney, directTrains, withWalk, doorTime } from '../lib/eta.js';
 import { shortName } from '../lib/network.js';
-import { clock, etaMessage, missedMessage, statusMessage, minutesUntil, sendLink, trackUrl } from '../lib/message.js';
+import { clock, etaMessage, missedMessage, statusMessage, minutesUntil, trackUrl } from '../lib/message.js';
+import { contactReady, defaultContact } from '../lib/storage.js';
+import { deliver } from '../lib/share.js';
 import { currentPosition, pickTrip } from '../lib/nearest.js';
 import { useLang } from '../lib/i18n.js';
 import Skeleton from './Skeleton.jsx';
@@ -45,10 +47,13 @@ export default function Home({ settings, onChange, feed, notify }) {
   const [tripId, setTripId] = useState(() => (trips.find(x => x.id === autoSend.current) ?? trips.find(x => x.id === settings.lastTrip) ?? trips[0]).id);
   const [sending, setSending] = useState('');
   const [atStation, setAtStation] = useState(false);
+  const contacts = settings.contacts.filter(contactReady);
+  const [toId, setToId] = useState(() => defaultContact(settings)?.id);
 
   const trip = trips.find(x => x.id === tripId) ?? trips[0];
-  const who = settings.recipient.name || t('home.them');
-  const channel = t(`channel.${settings.channel}`);
+  const to = contacts.find(c => c.id === toId) ?? contacts[0];
+  const who = to.name || t('home.them');
+  const channel = t(`channel.${to.channel}`);
   const now = feed.now;
 
   // Pick the trip from the nearest station, only if she turned that on and allowed it.
@@ -66,20 +71,26 @@ export default function Home({ settings, onChange, feed, notify }) {
   const send = useCallback(async (kind, forTrip = trip) => {
     setSending(kind);
     navigator.vibrate?.(12);
+    const live = kind === 'eta' || kind === 'missed';
     // Fresh data for the moment she taps; if that fails, the data on screen.
-    const data = kind === 'eta' || kind === 'missed' ? (await freshFeed()) ?? feed.data : null;
+    // The share sheet must open straight from the tap, so it uses the data on screen.
+    const data = live && to.channel !== 'share' ? (await freshFeed()) ?? feed.data : feed.data;
     const text = buildText(kind, forTrip, data, Date.now(), lang, atStation);
     if (settings.lastTrip !== forTrip.id) onChange({ ...settings, lastTrip: forTrip.id });
-    notify(t('toast.opening', { channel }));
-    location.href = sendLink(settings.channel, settings.recipient.phone, text);
-    setTimeout(() => setSending(''), 2500);
-  }, [trip, settings, onChange, feed.data, lang, notify, t, channel, atStation]);
+    if (to.channel !== 'share') notify(t('toast.opening', { channel }));
+    const result = await deliver({ channel: to.channel, phone: to.phone, text });
+    if (result === 'copied') notify(t('toast.copied'));
+    if (result === 'failed') notify(t('toast.failed'));
+    setTimeout(() => setSending(''), result === 'opened' ? 2500 : 0);
+  }, [trip, settings, onChange, feed.data, lang, notify, t, channel, atStation, to]);
 
-  // Home-screen shortcut (?send=home): send straight away.
+  // Home-screen shortcut (?send=home): send straight away. The share sheet
+  // can't open without a tap, so for that channel she taps the button instead.
   useEffect(() => {
     if (!autoSend.current) return;
     history.replaceState(null, '', location.pathname + location.hash);
-    send('eta', trip);
+    if (to.channel === 'share') notify(t('toast.tapToShare'));
+    else send('eta', trip);
     autoSend.current = null;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -149,8 +160,19 @@ export default function Home({ settings, onChange, feed, notify }) {
 
         <button className="send" type="button" onClick={() => send('eta')} disabled={!!sending}>
           <span className="send-main">{sending === 'eta' ? t('home.opening') : t('home.send')}</span>
-          <span className="send-sub">{t('home.to', { who, channel })}</span>
+          <span className="send-sub">{to.channel === 'share' ? t('home.toShare', { who }) : t('home.to', { who, channel })}</span>
         </button>
+
+        {contacts.length > 1 && (
+          <div className="to-pick" role="radiogroup" aria-label={t('home.sendTo')}>
+            <span className="muted small" aria-hidden="true">{t('home.sendTo')}</span>
+            {contacts.map(c => (
+              <button key={c.id} type="button" role="radio" aria-checked={c.id === to.id} onClick={() => setToId(c.id)}>
+                {c.name || c.phone}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="chips" role="group" aria-label={t('home.quick')}>
           {CHIPS.map(kind => (

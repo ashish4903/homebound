@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { emptySettings } from '../lib/storage.js';
+import { emptySettings, emptyContact, contactReady, MAX_CONTACTS } from '../lib/storage.js';
+import ContactFields from './ContactFields.jsx';
 import { digitsOnly } from '../lib/message.js';
 import { currentPosition } from '../lib/nearest.js';
 import { useLang } from '../lib/i18n.js';
@@ -35,7 +36,10 @@ export default function Setup({ initial, onSave }) {
 
   // Returns an error message for the given step, or ''.
   const check = name => {
-    if (name === 'who' && digitsOnly(s.recipient.phone).length < 8) return t('setup.errPhone');
+    if (name === 'who') {
+      const bad = s.contacts.findIndex(c => !contactReady(c));
+      if (bad >= 0) return s.contacts.length > 1 ? `${t('setup.person', { n: bad + 1 })}: ${t('setup.errPhone')}` : t('setup.errPhone');
+    }
     if (name === 'trips') {
       const trips = s.trips.filter(x => x.from && x.to);
       if (!trips.length) return t('setup.errTrip');
@@ -51,7 +55,9 @@ export default function Setup({ initial, onSave }) {
     if (problem) return;
     if (step < STEPS.length - 1) { setStep(step + 1); window.scrollTo(0, 0); return; }
     if (s.useLocation) await currentPosition(); // asks for permission once, now
-    onSave({ ...s, recipient: { ...s.recipient, phone: digitsOnly(s.recipient.phone) } });
+    const contacts = s.contacts.map(c => ({ ...c, phone: c.channel === 'share' ? '' : digitsOnly(c.phone) }));
+    const defaultContact = contacts.some(c => c.id === s.defaultContact) ? s.defaultContact : contacts[0].id;
+    onSave({ ...s, contacts, defaultContact });
   };
 
   const name = STEPS[step];
@@ -63,28 +69,25 @@ export default function Setup({ initial, onSave }) {
       <p className="muted">{t('setup.private')}</p>
 
       {name === 'who' && (
-        <fieldset>
-          <legend>{t('setup.who')}</legend>
-          <label className="field">
-            <span>{t('setup.name')}</span>
-            <input value={s.recipient.name} autoComplete="off" placeholder={t('setup.namePh')}
-              onChange={e => update(n => { n.recipient.name = e.target.value; })} />
-          </label>
-          <label className="field">
-            <span>{t('setup.phone')}</span>
-            <input type="tel" inputMode="tel" value={s.recipient.phone} autoComplete="off" placeholder="+1 201 555 0123"
-              onChange={e => update(n => { n.recipient.phone = e.target.value; })} required />
-          </label>
-          <div className="choice" role="radiogroup" aria-label={t('setup.sendWith')}>
-            {['whatsapp', 'sms'].map(v => (
-              <label key={v} className={s.channel === v ? 'on' : ''}>
-                <input type="radio" name="channel" value={v} checked={s.channel === v}
-                  onChange={() => update(n => { n.channel = v; })} />
-                {t(`setup.${v}`)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <>
+          {s.contacts.map((c, i) => (
+            <ContactFields key={c.id} contact={c} index={i} count={s.contacts.length} isDefault={s.defaultContact === c.id}
+              onChange={next => update(n => { n.contacts[i] = next; })}
+              onDefault={() => update(n => { n.defaultContact = c.id; })}
+              onRemove={() => update(n => {
+                n.contacts.splice(i, 1);
+                if (n.defaultContact === c.id) n.defaultContact = n.contacts[0].id;
+              })} />
+          ))}
+          {s.contacts.length < MAX_CONTACTS && (
+            <button type="button" className="ghost add" onClick={() => update(n => {
+              const id = `c${Date.now().toString(36)}`;
+              n.contacts.push(emptyContact(id));
+            })}>
+              + {t('setup.add')}
+            </button>
+          )}
+        </>
       )}
 
       {name === 'trips' && (
