@@ -11,10 +11,15 @@ The tracking link shows the person waiting a live countdown to your arrival.
 
 ## Features
 
-- **One tap:** live next train and arrival time, sent by WhatsApp or SMS.
-- **Home-screen shortcuts:** install the app, long-press the icon and choose "Going home" to send straight away.
-- **Live tracking link** for the receiver. Nothing is stored; the trip is in the link.
+- **One tap:** live next train and arrival time, sent by WhatsApp, SMS or any app through the phone's share sheet (iMessage, Telegram, Signal, group chats).
+- **Live departures board:** next trains at any of the 13 stations, both directions, with no setup. Star your favourite stations.
+- **Leave-by and door-to-door:** add your walking minutes to get "Leave in 4 min" and "home around 6:51 PM".
+- **Several people:** up to five contacts, each with their own app and message language.
+- **Live tracking link** for the receiver: countdown, progress and the stops on the way. Nothing is stored; the trip is in the link.
 - **Quick updates:** missed it, train delayed, at the station, 10 min late, arrived.
+- **English and Spanish**, following the phone's language.
+- **Day and night themes:** turns dark after sunset in New York or when the phone is in dark mode.
+- **Home-screen shortcuts:** install the app, long-press the icon and choose "Going home" to send straight away.
 - **Picks your trip automatically** from the station you're at (optional; location is checked on the phone only).
 - **Works without live data:** falls back to the usual journey time.
 - **Private:** no accounts, no analytics, settings stay on your phone. See the in-app Privacy page.
@@ -26,7 +31,10 @@ The tracking link shows the person waiting a live countdown to your arrival.
 | Live trains | The Port Authority's public RidePATH feed, relayed by `api/feed.js` (a Vercel function on the same origin, cached 15 s). If that feed refuses (its Cloudflare protection can block cloud servers), the relay falls back to the community [PATH API](https://path.api.andrewl.dev/docs), converted to the same format. The response's `source` field says which one answered. |
 | Journey times | `src/data/network.json`, generated from PATH's published GTFS timetable by `npm run network` |
 | Arrival estimate | `src/lib/eta.js`: next train that serves your stop, plus timetable ride time; one change of train is supported |
-| Message and links | `src/lib/message.js` |
+| Message and links | `src/lib/message.js`, `src/lib/share.js` |
+| Board and tracking | `departuresAt()` in `src/lib/eta.js`, `src/lib/progress.js` |
+| Text (English, Spanish) | `src/lib/i18n.js`; a test fails if a translation is missing |
+| Settings | `src/lib/storage.js` (contacts and trips) and `src/lib/prefs.js` (theme, language, favourite stations), on the device only |
 
 ## Develop
 
