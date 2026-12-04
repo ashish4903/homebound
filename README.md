@@ -23,7 +23,7 @@ The tracking link shows the person waiting a live countdown to your arrival.
 
 | Part | What |
 |---|---|
-| Live trains | The Port Authority's public RidePATH feed, relayed by `api/feed.js` (a Vercel function on the same origin, cached 15 s) |
+| Live trains | The Port Authority's public RidePATH feed, relayed by `api/feed.js` (a Vercel function on the same origin, cached 15 s). If that feed refuses (its Cloudflare protection can block cloud servers), the relay falls back to the community [PATH API](https://path.api.andrewl.dev/docs), converted to the same format. The response's `source` field says which one answered. |
 | Journey times | `src/data/network.json`, generated from PATH's published GTFS timetable by `npm run network` |
 | Arrival estimate | `src/lib/eta.js`: next train that serves your stop, plus timetable ride time; one change of train is supported |
 | Message and links | `src/lib/message.js` |
