@@ -1,4 +1,4 @@
-import { useLang } from '../lib/i18n.js';
+import { useLang, LANGS } from '../lib/i18n.js';
 import { isReady, contactReady } from '../lib/storage.js';
 import { shortName } from '../lib/network.js';
 
@@ -48,6 +48,19 @@ export default function Settings({ settings, prefs, onPrefs }) {
           ))}
         </div>
         <p className="muted small">{t('settings.autoNote')}</p>
+      </div>
+
+      <div className="card">
+        <h2 className="card-title" id="lang-label">{t('settings.language')}</h2>
+        <div className="segmented" role="radiogroup" aria-labelledby="lang-label">
+          {['', ...LANGS].map(v => (
+            <button key={v || 'auto'} type="button" role="radio" aria-checked={(prefs.lang || '') === v} onClick={() => onPrefs({ lang: v })}
+              lang={v || undefined}>
+              {v ? t(`lang.${v}`) : t('settings.langAuto')}
+            </button>
+          ))}
+        </div>
+        {ready && <p className="muted small">{t('settings.langNote')}</p>}
       </div>
 
       <div className="card">

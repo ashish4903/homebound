@@ -75,7 +75,8 @@ export default function Home({ settings, onChange, feed, notify }) {
     // Fresh data for the moment she taps; if that fails, the data on screen.
     // The share sheet must open straight from the tap, so it uses the data on screen.
     const data = live && to.channel !== 'share' ? (await freshFeed()) ?? feed.data : feed.data;
-    const text = buildText(kind, forTrip, data, Date.now(), lang, atStation);
+    // Each person can get messages in their own language.
+    const text = buildText(kind, forTrip, data, Date.now(), to.lang || lang, atStation);
     if (settings.lastTrip !== forTrip.id) onChange({ ...settings, lastTrip: forTrip.id });
     if (to.channel !== 'share') notify(t('toast.opening', { channel }));
     const result = await deliver({ channel: to.channel, phone: to.phone, text });

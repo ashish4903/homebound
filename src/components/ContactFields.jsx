@@ -1,10 +1,12 @@
-import { useLang } from '../lib/i18n.js';
+import { useId } from 'react';
+import { useLang, LANGS } from '../lib/i18n.js';
 
 const CHANNELS = ['whatsapp', 'sms', 'share'];
 
 // One person (or group) who gets her updates.
 export default function ContactFields({ contact, index, count, isDefault, onChange, onRemove, onDefault }) {
   const { t } = useLang();
+  const langId = useId();
   const set = patch => onChange({ ...contact, ...patch });
   const title = count > 1 ? t('setup.person', { n: index + 1 }) : t('setup.who');
   return (
@@ -32,6 +34,13 @@ export default function ContactFields({ contact, index, count, isDefault, onChan
             onChange={e => set({ phone: e.target.value })} />
         </label>
       )}
+      <label className="field" htmlFor={langId}>
+        <span>{t('setup.msgLang')}</span>
+        <select id={langId} value={contact.lang || ''} onChange={e => set({ lang: e.target.value })}>
+          <option value="">{t('setup.msgLangSame')}</option>
+          {LANGS.map(l => <option key={l} value={l} lang={l}>{t(`lang.${l}`)}</option>)}
+        </select>
+      </label>
       {count > 1 && (
         <div className="contact-actions">
           <label className="check inline">

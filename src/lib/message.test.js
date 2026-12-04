@@ -30,6 +30,14 @@ describe('etaMessage', () => {
       .toMatch(/so around 6:36 PM \(at work around 6:41 PM\)\.$/);
   });
 
+  test('Spanish message with Spanish times', () => {
+    expect(etaMessage({ ...live, walkFrom: 8, kind: 'home' }, { now, lang: 'es', trackUrl: 'https://x.app/#/track' })).toBe(
+      'Voy en camino 🚆 Mi tren sale de Grove St a las 6:19 p.m. (en 3 min). Debería llegar a 33rd St cerca de las 6:43 p.m. (en casa cerca de las 6:51 p.m.).\nSígueme aquí: https://x.app/#/track',
+    );
+    expect(missedMessage(live, { now, lang: 'es' })).toMatch(/^Perdí ese 😅 Tomo el siguiente\. Mi tren/);
+    expect(statusMessage('arrived', live, 'es')).toBe('Ya llegué a 33rd St 🙌');
+  });
+
   test('train due now', () => {
     expect(etaMessage(live, { now: depart })).toContain('leaves now');
   });
