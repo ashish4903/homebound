@@ -465,3 +465,75 @@ option { color: #1b1d29; background: #fff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* =====================================================================
+   Part 2: board, track, setup, settings
+   ===================================================================== */
+
+/* Board */
+.dir-toggle { margin-bottom: 14px; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line); }
+.dir-toggle button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.dir-toggle button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+.dir-toggle .count:empty { display: none; }
+.dir-toggle .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 0.75rem; display: inline-grid; place-items: center; background: rgb(127 127 127 / 0.18); }
+.dir-card { display: none; }
+.dir-card.shown { display: block; }
+.empty { padding: 18px 0; text-align: center; }
+.board .train { padding: 13px 10px; }
+.board .mins { font-size: 1.5rem; }
+.board-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 0 4px; }
+.board-foot p { margin: 4px 0; }
+
+/* Track */
+.track-wrap .page-head .greet { font-size: 1.6rem; }
+.track { display: flex; flex-direction: column; align-items: center; padding: 26px 20px 18px; }
+.track .ring-inner .num { font-size: 3.4rem; color: var(--heading); }
+.track .ring-inner .until { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-top: 6px; max-width: 130px; text-align: center; line-height: 1.2; }
+.track .ring-fill { stroke-width: 7; }
+.track .ring-track { stroke-width: 7; }
+.track-facts { width: 100%; margin: 18px 0 8px; text-align: left; }
+.track > .muted { text-align: center; margin: 6px 0 0; line-height: 1.5; }
+.track > .muted .pulse { display: inline-block; vertical-align: middle; margin-right: 4px; }
+.track .pulse { width: 8px; height: 8px; }
+.arrived-badge {
+  width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #5fd59c, var(--success)); box-shadow: 0 12px 30px rgb(47 158 102 / 0.35);
+  animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.train-marker {
+  position: absolute; left: -2px; top: -12px; z-index: 2; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; background: var(--route); box-shadow: 0 0 0 3px var(--surface), 0 4px 10px rgb(0 0 0 / 0.2);
+}
+.route-line li.next::before { background: linear-gradient(var(--route) 0 50%, var(--line) 50%); }
+.route-line li:first-child.next::before { background: var(--line); }
+
+/* Setup */
+.step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.step-head h1 { margin: 0; }
+.step-badge {
+  flex: none; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--glow), var(--glow-deep)); box-shadow: 0 8px 20px rgb(219 127 38 / 0.3);
+}
+.step-count { margin: 0 0 2px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--glow-deep); }
+.choice.cards { display: grid; grid-template-columns: repeat(3, 1fr); }
+.choice.cards label { flex-direction: column; padding: 10px 6px; font-size: 0.88rem; line-height: 1.2; justify-content: center; gap: 6px; min-height: 78px; text-align: center; position: relative; }
+.choice.cards input { position: absolute; opacity: 0; pointer-events: none; }
+.choice.cards label svg { color: var(--muted); }
+.choice.cards label.on svg { color: var(--glow-deep); }
+.choice.cards label:has(input:focus-visible) { outline: 3px solid var(--glow-deep); outline-offset: 2px; }
+
+/* Settings */
+.card-title.with-icon { display: flex; align-items: center; gap: 8px; }
+.card-title.with-icon svg { color: var(--glow-deep); }
+.plain.links { margin: 0; line-height: 1.3; }
+.row-link { display: flex; align-items: center; gap: 12px; padding: 14px 2px; text-decoration: none; font-weight: 600; }
+.row-link span { flex: 1; }
+.row-link svg:first-child { color: var(--muted); }
+.row-link svg:last-child { color: var(--muted); }
+.links li + li .row-link { border-top: 1px solid var(--line); }
+
+@media (min-width: 768px) {
+  .dir-toggle { display: none; }
+  .dir-card { display: block; }
+}

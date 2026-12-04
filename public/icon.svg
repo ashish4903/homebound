@@ -1,8 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1e2747"/>
-  <circle cx="256" cy="300" r="110" fill="#f2a65a"/>
-  <rect x="0" y="300" width="512" height="212" fill="#1e2747"/>
-  <path d="M96 300 H416" stroke="#f2a65a" stroke-width="16" stroke-linecap="round"/>
-  <path d="M176 380 L256 330 L336 380" fill="none" stroke="#f7f5f1" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M206 380 V420 H306 V380" fill="none" stroke="#f7f5f1" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2554"/>
+      <stop offset="0.45" stop-color="#6b4379"/>
+      <stop offset="0.72" stop-color="#e67e62"/>
+      <stop offset="1" stop-color="#f6ae63"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe2a8"/>
+      <stop offset="0.55" stop-color="#ffc47a"/>
+      <stop offset="1" stop-color="#ffc47a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <circle cx="256" cy="318" r="150" fill="url(#sun)"/>
+    <circle cx="256" cy="318" r="74" fill="#ffd28a"/>
+    <path fill="#172042" d="M0 512V360h34v-38h30v-46h28v84h26v-62h40v62h22V300h30v60h92v-54h34v-34h30v88h24v-44h40v34h26v-58h30v80h26v164Z"/>
+    <path d="M176 404 256 344l80 60" fill="none" stroke="#fff8ee" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M200 392v60h112v-60" fill="none" stroke="#fff8ee" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="0" y="470" width="512" height="10" fill="#f6ae63" opacity="0.9"/>
+  </g>
 </svg>

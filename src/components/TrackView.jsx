@@ -5,6 +5,8 @@ import { shortName, network } from '../lib/network.js';
 import { journeyStops, journeyState, journeyProgress, MAX_AGE_MS } from '../lib/progress.js';
 import { useLang } from '../lib/i18n.js';
 import RouteLine from './RouteLine.jsx';
+import CountdownRing from './CountdownRing.jsx';
+import Icon from './Icon.jsx';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -57,28 +59,34 @@ export default function TrackView({ query, feed }) {
     );
   }
 
+  const rideMin = Math.max(1, (journey.arrive - journey.depart) / 60000);
+  const leftMin = Math.max(0, (journey.arrive - now) / 60000);
+  const stateText = t(state === 'arriving' ? 'track.arrivingState' : `track.${state}`, { station: from });
+
   return (
     <section className="track-wrap">
+      <div className="page-head">
+        <p className="greet">{state === 'arrived' ? t('track.done', { station: to }) : stateText}</p>
+        <p className="head-sub">{from} → {to}</p>
+      </div>
+
       <div className={`card track ${state}`} aria-live="polite">
-        <p className="route">{from} <span className="arrow" aria-hidden="true">→</span> {to}</p>
-        <p className="state">
-          <span className="pulse" aria-hidden="true" />
-          {t(state === 'arriving' ? 'track.arrivingState' : `track.${state}`, { station: from })}
-        </p>
         {state === 'arrived' ? (
-          <p className="big done"><span aria-hidden="true">✓</span> {t('track.done', { station: to })}</p>
+          <div className="arrived-badge"><Icon name="check" size={56} stroke={2.6} /></div>
         ) : (
-          <p className="big">
+          <CountdownRing minutes={state === 'waiting' ? rideMin : leftMin} window={rideMin} size={196}
+            label={t('track.until', { station: to })}>
             <Countdown ms={journey.arrive - now} />
-            <span className="until muted">{t('track.until', { station: to })}</span>
-          </p>
+            <span className="until">{t('track.until', { station: to })}</span>
+          </CountdownRing>
         )}
-        <div className="bar" aria-hidden="true"><span style={{ width: `${journeyProgress(journey, now) * 100}%` }} /></div>
-        <p>{t('track.arriving')} <strong>{clock(journey.arrive, lang)}</strong></p>
-        <p className="muted">{t(state === 'waiting' ? 'track.leaves' : 'track.left', { station: from, time: clock(journey.depart, lang) })}</p>
-        {door && <p>{t(journey.kind === 'work' ? 'track.doorWork' : 'track.doorHome')} <strong>{clock(door, lang)}</strong></p>}
+        <dl className="ticket-facts track-facts">
+          <div><dt>{t(state === 'arrived' ? 'track.arrivedAt' : 'track.arriving')}</dt><dd className="strong">{clock(journey.arrive, lang)}</dd></div>
+          {door && <div><dt>{t(journey.kind === 'work' ? 'track.doorWork' : 'track.doorHome')}</dt><dd>{clock(door, lang)}</dd></div>}
+          <div><dt>{t(state === 'waiting' ? 'track.leavesShort' : 'track.leftShort', { station: from })}</dt><dd>{clock(journey.depart, lang)}</dd></div>
+        </dl>
         <p className="muted small">
-          {t(journey.live ? 'track.live' : 'track.usual')}
+          <span className="pulse" aria-hidden="true" /> {t(journey.live ? 'track.live' : 'track.usual')}
           {feed.updated && ` · ${t('track.checked', { time: clock(feed.updated, lang) })}`}
         </p>
       </div>

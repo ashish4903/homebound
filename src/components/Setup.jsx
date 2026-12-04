@@ -6,6 +6,9 @@ import { currentPosition } from '../lib/nearest.js';
 import { useLang } from '../lib/i18n.js';
 import StationSelect from './StationSelect.jsx';
 import Steps from './Steps.jsx';
+import Icon from './Icon.jsx';
+
+const STEP_ICON = { who: 'user', trips: 'train', walk: 'walk' };
 
 import { shortName } from '../lib/network.js';
 
@@ -65,7 +68,13 @@ export default function Setup({ initial, onSave }) {
   return (
     <form className="card setup" onSubmit={next} noValidate>
       <Steps step={step} total={STEPS.length} />
-      <h1>{t('setup.title')}</h1>
+      <div className="step-head">
+        <span className="step-badge"><Icon name={STEP_ICON[name]} size={26} /></span>
+        <div>
+          <p className="step-count">{t('setup.step', { n: step + 1, total: STEPS.length })}</p>
+          <h1>{t('setup.title')}</h1>
+        </div>
+      </div>
       <p className="muted">{t('setup.private')}</p>
 
       {name === 'who' && (
