@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import feed from '../../test/fixtures/feed.json';
 import { trainsAt } from './feed.js';
 import { network, typicalRide, usualMinutes, bestTransfer } from './network.js';
-import { estimateJourney, patternForTrain, refineArrival, directTrains } from './eta.js';
+import { estimateJourney, patternForTrain, refineArrival, directTrains, departuresAt, withWalk, doorTime } from './eta.js';
 
 // The snapshot was taken at 10:58 PM New York time (night, via-Hoboken service).
 const NOW = Date.parse('2026-12-03T22:58:20-05:00');
@@ -170,5 +170,55 @@ describe('refineArrival', () => {
   test('journeys with a change are left alone', () => {
     const j = { from: 'NWK', to: '33S', via: 'JSQ', depart: NOW, arrive: NOW + 40 * MIN, pattern: 0 };
     expect(refineArrival(feed, j, NOW)).toBe(j);
+  });
+});
+
+describe('leave-by and door-to-door', () => {
+  test('trains she cannot walk to in time are skipped', () => {
+    const all = directTrains(feed, 'HOB', '33S', NOW);
+    expect(all.length).toBeGreaterThan(1);
+    const walk = Math.ceil((all[0].depart - NOW) / MIN) + 1; // just misses the first one
+    const j = estimateJourney(feed, 'HOB', '33S', { now: NOW, earliest: NOW + walk * MIN });
+    expect(j.live).toBe(true);
+    expect(j.depart).toBe(all[1].depart);
+  });
+
+  test('without live data the walk delays the start', () => {
+    const j = estimateJourney(null, 'NWK', 'WTC', { now: NOW, earliest: NOW + 10 * MIN });
+    expect(j).toMatchObject({ live: false, depart: NOW + 10 * MIN, arrive: NOW + 35 * MIN });
+  });
+
+  test('door time adds the walk at the far end', () => {
+    const j = withWalk({ arrive: NOW }, { id: 'work', walkFrom: 7 });
+    expect(j.kind).toBe('work');
+    expect(doorTime(j)).toBe(NOW + 7 * MIN);
+    expect(doorTime(withWalk({ arrive: NOW }, { id: 'home' }))).toBeNull();
+    expect(withWalk(null, { id: 'home' })).toBeNull();
+  });
+});
+
+describe('departures board', () => {
+  test('lists both directions at a station, soonest first', () => {
+    const list = departuresAt(feed, 'GRV', NOW);
+    expect(new Set(list.map(t => t.direction))).toEqual(new Set(['ToNY', 'ToNJ']));
+    for (let i = 1; i < list.length; i++) expect(list[i].depart).toBeGreaterThanOrEqual(list[i - 1].depart);
+  });
+
+  test('adds trains seen at earlier stations, once each', async () => {
+    const gap = (await import('../../test/fixtures/feed-gap.json')).default;
+    const GAP_NOW = Date.parse('2026-12-03T23:30:55-05:00');
+    const list = departuresAt(gap, 'GRV', GAP_NOW);
+    const to33 = list.filter(t => t.target === '33S');
+    expect(to33.length).toBeGreaterThan(0);
+    expect(to33.every(t => t.projected)).toBe(true);
+    expect(to33[0].direction).toBe('ToNY');
+    for (let i = 1; i < list.length; i++) {
+      const same = list[i].headSign === list[i - 1].headSign;
+      expect(same && list[i].depart - list[i - 1].depart <= 3 * MIN).toBe(false);
+    }
+  });
+
+  test('a terminal station shows only trains leaving it', () => {
+    expect(departuresAt(feed, 'WTC', NOW).every(t => t.target !== 'WTC')).toBe(true);
   });
 });

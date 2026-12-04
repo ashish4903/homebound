@@ -6,7 +6,24 @@ import { useLang } from '../lib/i18n.js';
 import StationSelect from './StationSelect.jsx';
 import Steps from './Steps.jsx';
 
-const STEPS = ['who', 'trips'];
+import { shortName } from '../lib/network.js';
+
+const STEPS = ['who', 'trips', 'walk'];
+const clampMin = v => Math.max(0, Math.min(60, Math.round(Number(v) || 0)));
+
+function MinutesField({ label, value, onChange }) {
+  const { t } = useLang();
+  return (
+    <label className="field minutes-field">
+      <span>{label}</span>
+      <span className="with-unit">
+        <input type="number" inputMode="numeric" min="0" max="60" step="1" value={value || ''} placeholder="0"
+          onChange={e => onChange(clampMin(e.target.value))} />
+        <span className="unit">{t('setup.minutes')}</span>
+      </span>
+    </label>
+  );
+}
 
 export default function Setup({ initial, onSave }) {
   const { t } = useLang();
@@ -90,6 +107,24 @@ export default function Setup({ initial, onSave }) {
             <input type="checkbox" checked={!!s.useLocation} onChange={e => update(n => { n.useLocation = e.target.checked; })} />
             <span>{t('setup.location')} <span className="muted">{t('setup.locationNote')}</span></span>
           </label>
+        </>
+      )}
+
+      {name === 'walk' && (
+        <>
+          <h2>{t('setup.walk')}</h2>
+          <p className="muted small">{t('setup.walkNote')}</p>
+          {s.trips.map((trip, i) => trip.from && trip.to && (
+            <fieldset key={trip.id}>
+              <legend>{t(`trip.${trip.id}`)}</legend>
+              <div className="pair">
+                <MinutesField label={t('setup.walkTo', { station: shortName(trip.from) })} value={trip.walkTo}
+                  onChange={v => update(n => { n.trips[i].walkTo = v; })} />
+                <MinutesField label={t('setup.walkFrom', { station: shortName(trip.to) })} value={trip.walkFrom}
+                  onChange={v => update(n => { n.trips[i].walkFrom = v; })} />
+              </div>
+            </fieldset>
+          ))}
         </>
       )}
 

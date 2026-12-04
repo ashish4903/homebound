@@ -22,6 +22,14 @@ describe('etaMessage', () => {
     expect(etaMessage({ ...live, projected: true }, { now })).toContain('leaves around 6:19 PM (in 3 min)');
   });
 
+  test('door-to-door time when she set her walk', () => {
+    expect(etaMessage({ ...live, walkFrom: 8, kind: 'home' }, { now })).toBe(
+      'On my way 🚆 My train from Grove St leaves at 6:19 PM (in 3 min). I should reach 33rd St around 6:43 PM (home around 6:51 PM).',
+    );
+    expect(etaMessage({ ...live, live: false, depart: now, arrive: now + 20 * 60000, walkFrom: 5, kind: 'work' }, { now }))
+      .toMatch(/so around 6:36 PM \(at work around 6:41 PM\)\.$/);
+  });
+
   test('train due now', () => {
     expect(etaMessage(live, { now: depart })).toContain('leaves now');
   });
@@ -69,7 +77,12 @@ describe('track link', () => {
   test('round-trips through the URL', () => {
     const url = trackUrl('https://homebound.app/', { ...live, via: 'JSQ' });
     const back = parseTrack(url.split('#/track?')[1]);
-    expect(back).toEqual({ from: 'GRV', to: '33S', via: 'JSQ', depart, arrive, pattern: 2, live: true });
+    expect(back).toEqual({ from: 'GRV', to: '33S', via: 'JSQ', depart, arrive, pattern: 2, live: true, walkFrom: 0, kind: 'home' });
+  });
+
+  test('carries the walk at the far end', () => {
+    const url = trackUrl('https://homebound.app/', { ...live, walkFrom: 8, kind: 'work' });
+    expect(parseTrack(url.split('#/track?')[1])).toMatchObject({ walkFrom: 8, kind: 'work' });
   });
 
   test('rejects broken or hostile input', () => {

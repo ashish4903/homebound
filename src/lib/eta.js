@@ -75,11 +75,13 @@ export function directTrains(feed, from, to, now = Date.now(), net = network) {
 /**
  * Best estimate of a journey right now.
  * `skip` = how many usable trains to skip (1 = "I missed that one").
+ * `earliest` = she can't be on the platform before this (walking there).
  * Returns { from, to, via, depart, arrive, headSign, color, pattern, live }.
  */
-export function estimateJourney(feed, from, to, { now = Date.now(), skip = 0, net = network } = {}) {
+export function estimateJourney(feed, from, to, { now = Date.now(), skip = 0, earliest = now, net = network } = {}) {
   if (!from || !to || from === to) return null;
-  const direct = feed ? directTrains(feed, from, to, now, net) : [];
+  const catchable = t => t.depart >= earliest - GRACE_MS;
+  const direct = feed ? directTrains(feed, from, to, now, net).filter(catchable) : [];
   if (direct[skip]) {
     return { from, to, via: null, live: true, ...direct[skip] };
   }
@@ -89,7 +91,7 @@ export function estimateJourney(feed, from, to, { now = Date.now(), skip = 0, ne
 
   if (usual.via && feed) {
     const t = bestTransfer(from, to, net);
-    const legA = directTrains(feed, from, t.via, now, net)[skip];
+    const legA = directTrains(feed, from, t.via, now, net).filter(catchable)[skip];
     if (legA) {
       // Next live train from the change station after we get there, if listed.
       const ready = legA.arrive + MIN;
@@ -108,11 +110,12 @@ export function estimateJourney(feed, from, to, { now = Date.now(), skip = 0, ne
   // "I missed it" but no later train is listed yet: don't guess.
   if (skip > 0) return null;
 
-  // No live data: assume leaving now with the usual ride time.
+  // No live data: assume leaving now (or once at the station) with the usual ride time.
+  const start = Math.max(now, earliest);
   return {
     from, to, via: usual.via, live: false,
-    depart: now,
-    arrive: now + usual.minutes * MIN,
+    depart: start,
+    arrive: start + usual.minutes * MIN,
     headSign: null, color: null, pattern: null,
   };
 }
@@ -146,3 +149,43 @@ export function refineArrival(feed, journey, now = Date.now(), net = network) {
   }
   return journey;
 }
+
+/**
+ * Every upcoming train at a station (both directions), for the departures
+ * board. Like directTrains, trains not yet listed here are projected forward
+ * from earlier stations on their route.
+ */
+export function departuresAt(feed, code, now = Date.now(), net = network) {
+  const listed = trainsAt(feed, code, now)
+    .filter(t => t.depart >= now - GRACE_MS)
+    .map(t => ({ ...t, projected: false }));
+
+  const projected = [];
+  net.patterns.forEach((pattern, index) => {
+    const codes = pattern.stops.map(s => s[0]);
+    const i = codes.indexOf(code);
+    if (i <= 0 || i === codes.length - 1) return; // starts or ends here
+    for (let k = 0; k < i; k++) {
+      const gap = (pattern.stops[i][1] - pattern.stops[k][1]) * MIN;
+      for (const t of trainsAt(feed, codes[k], now)) {
+        const match = patternForTrain(t, codes[k], code, net);
+        if (!match || match.index !== index) continue;
+        const depart = t.depart + gap;
+        if (depart >= now - GRACE_MS) projected.push({ ...t, depart, projected: true });
+      }
+    }
+  });
+
+  const kept = [...listed];
+  for (const t of projected.sort((a, b) => a.depart - b.depart)) {
+    const dup = kept.some(k => k.headSign === t.headSign && Math.abs(k.depart - t.depart) <= SAME_TRAIN_MS);
+    if (!dup) kept.push(t);
+  }
+  return kept.sort((a, b) => a.depart - b.depart);
+}
+
+// Walking at the far end: when she gets home (or to work), if she set it.
+export const withWalk = (journey, trip) =>
+  journey && { ...journey, walkFrom: Number(trip?.walkFrom) || 0, kind: trip?.id === 'work' ? 'work' : 'home' };
+
+export const doorTime = journey => (journey?.walkFrom ? journey.arrive + journey.walkFrom * MIN : null);
