@@ -15,6 +15,7 @@ The tracking link shows the person waiting a live countdown to your arrival.
 - **Live departures board:** next trains at any of the 13 stations, both directions, with no setup. Star your favourite stations.
 - **Leave-by and door-to-door:** add your walking minutes to get "Leave in 4 min" and "home around 6:51 PM".
 - **Several people:** up to five contacts, each with their own app and message language.
+- **Delays and service alerts:** trains PATH marks as delayed say so on the board, on the Send screen, in the message and on the tracking link. PATH's official service alerts appear as a banner on the screens they affect; the text is PATH's own.
 - **Live tracking link** for the receiver: countdown, progress and the stops on the way. Nothing is stored; the trip is in the link.
 - **Quick updates:** missed it, train delayed, at the station, 10 min late, arrived.
 - **English and Spanish**, following the phone's language.
@@ -29,6 +30,7 @@ The tracking link shows the person waiting a live countdown to your arrival.
 | Part | What |
 |---|---|
 | Live trains | The Port Authority's public RidePATH feed, relayed by `api/feed.js` (a Vercel function on the same origin, cached 15 s). If that feed refuses (its Cloudflare protection can block cloud servers), the relay falls back to the community [PATH API](https://path.api.andrewl.dev/docs), converted to the same format. The response's `source` field says which one answered. |
+| Service alerts | PATH's official alerts (the feed behind panynj.gov/path/en/alerts.html), relayed by `api/alerts.js` (cached 60 s; only the alert time and text are passed on). `src/lib/alerts.js` keeps the ones still in force and works out which lines and stations they concern |
 | Journey times | `src/data/network.json`, generated from PATH's published GTFS timetable by `npm run network` |
 | Arrival estimate | `src/lib/eta.js`: next train that serves your stop, plus timetable ride time; one change of train is supported |
 | Message and links | `src/lib/message.js`, `src/lib/share.js` |

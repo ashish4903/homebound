@@ -11,6 +11,7 @@ import Skeleton from './Skeleton.jsx';
 import Icon from './Icon.jsx';
 import Avatar from './Avatar.jsx';
 import JourneyTicket from './JourneyTicket.jsx';
+import AlertBanner from './AlertBanner.jsx';
 import QuickTiles from './QuickTiles.jsx';
 import { greetingPart } from '../lib/sky.js';
 import TrainRow from './TrainRow.jsx';
@@ -44,7 +45,7 @@ function buildText(kind, trip, feed, now, lang, atStation) {
   return statusMessage(kind, trip, lang);
 }
 
-export default function Home({ settings, onChange, feed, notify }) {
+export default function Home({ settings, onChange, feed, alerts, notify }) {
   const { t, lang } = useLang();
   const trips = usableTrips(settings);
   const autoSend = useRef(new URLSearchParams(location.search).get('send'));
@@ -123,6 +124,8 @@ export default function Home({ settings, onChange, feed, notify }) {
             ))}
           </div>
         )}
+
+        <AlertBanner alerts={alerts} about={{ from: trip.from, to: trip.to, via: journey?.via }} now={now} />
 
         <JourneyTicket trip={trip} journey={journey} now={now} loading={feed.loading} walkTo={walkTo} door={door}
           atStation={atStation} onAtStation={setAtStation} />
