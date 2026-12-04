@@ -19,6 +19,9 @@ describe('theme', () => {
     expect(isNight(ny('2026-12-04T18:30:00-05:00'))).toBe(true);
     expect(isNight(ny('2026-12-04T22:30:00-05:00'))).toBe(true); // already the next day in UTC
     expect(isNight(ny('2026-12-05T05:30:00-05:00'))).toBe(true);
+    // Summer: 8:15 PM is still before sunset (about 8:31 PM), though it is already the next day in UTC.
+    expect(isNight(ny('2026-06-21T20:15:00-04:00'))).toBe(false);
+    expect(isNight(ny('2026-06-21T20:45:00-04:00'))).toBe(true);
   });
 
   test('a chosen theme wins; auto follows the phone and the sun', () => {

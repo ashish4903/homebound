@@ -4,10 +4,12 @@ import { useEffect } from 'react';
 const NY = { lat: 40.73, lon: -74.03 };
 const RAD = Math.PI / 180;
 
-// Sunrise and sunset (ms) for the UTC day containing `ms`. NOAA's short formula,
-// accurate to a few minutes, which is plenty for picking a colour scheme.
+// Sunrise and sunset (ms) for the local solar day containing `ms`. NOAA's short
+// formula, accurate to a few minutes, which is plenty for picking colours.
 export function sunTimes(ms, { lat, lon } = NY) {
-  const d = new Date(ms);
+  // Use the local day, not the UTC one: a summer evening in New York is
+  // already tomorrow in UTC, and would otherwise get tomorrow's sunset.
+  const d = new Date(ms + lon * 4 * 60000);
   const midnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   const day = Math.round((midnight - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5);
   const g = ((2 * Math.PI) / 365) * day;

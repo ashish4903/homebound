@@ -2,15 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchFeed } from '../lib/feed.js';
 import { estimateJourney, directTrains, withWalk, doorTime } from '../lib/eta.js';
 import { shortName } from '../lib/network.js';
-import { clock, etaMessage, missedMessage, statusMessage, minutesUntil, trackUrl } from '../lib/message.js';
+import { clock, etaMessage, missedMessage, statusMessage, trackUrl } from '../lib/message.js';
 import { contactReady, defaultContact } from '../lib/storage.js';
 import { deliver } from '../lib/share.js';
 import { currentPosition, pickTrip } from '../lib/nearest.js';
 import { useLang } from '../lib/i18n.js';
 import Skeleton from './Skeleton.jsx';
+import Icon from './Icon.jsx';
+import Avatar from './Avatar.jsx';
+import JourneyTicket from './JourneyTicket.jsx';
+import QuickTiles from './QuickTiles.jsx';
+import { greetingPart } from '../lib/sky.js';
 import TrainRow from './TrainRow.jsx';
 
-const CHIPS = ['missed', 'delayed', 'station', 'late', 'arrived'];
 const usableTrips = s => s.trips.filter(t => t.from && t.to && t.from !== t.to);
 
 // Fresh feed for the moment she taps, but never make her wait more than ~4 s.
@@ -99,94 +103,59 @@ export default function Home({ settings, onChange, feed, notify }) {
   const earliest = earliestFor(trip, atStation, now);
   const journey = withWalk(estimateJourney(feed.data, trip.from, trip.to, { now, earliest }), trip);
   const upcoming = trip && feed.data ? directTrains(feed.data, trip.from, trip.to, now).slice(0, 4) : [];
-  const wait = journey?.live ? minutesUntil(journey.depart, now) : null;
-  const leave = journey?.live && walkTo ? minutesUntil(journey.depart - walkTo * MIN, now) : null;
   const door = doorTime(journey);
 
   return (
     <section className="home">
+      <div className="page-head">
+        <p className="greet">{t(`greet.${greetingPart(now)}`)}</p>
+        <p className="head-sub">{clock(now, lang)} · New York</p>
+      </div>
+
       <div className="home-main">
         {trips.length > 1 && (
-          <div className="tabs" role="tablist" aria-label={t('trip.label')}>
+          <div className="tabs glass" role="tablist" aria-label={t('trip.label')}>
             {trips.map(x => (
               <button key={x.id} role="tab" type="button" aria-selected={x.id === trip.id} onClick={() => setTripId(x.id)}>
+                <Icon name={x.id === 'work' ? 'train' : 'home'} size={18} />
                 {t(`trip.${x.id}`)}
               </button>
             ))}
           </div>
         )}
 
-        <div className="card hero" aria-live="polite">
-          <p className="route">
-            {shortName(trip.from)} <span className="arrow" aria-hidden="true">→</span><span className="sr-only">{t('setup.to')}</span> {shortName(trip.to)}
-          </p>
-          {feed.loading ? (
-            <><span className="sr-only">{t('home.checking')}</span><Skeleton lines={2} /></>
-          ) : journey?.live ? (
-            <div className="hero-live">
-              <div>
-                <p className="eyebrow">
-                  <span className="dot" style={{ background: journey.color || 'currentColor' }} aria-hidden="true" />
-                  {t('home.nextTrain')} {journey.projected ? '~' : ''}{clock(journey.depart, lang)}
-                </p>
-                <p className="arrive">{t('home.arrive')} <strong>{clock(journey.arrive, lang)}</strong></p>
-                {door && <p className="door">{t(journey.kind === 'work' ? 'home.doorWork' : 'home.doorHome')} <strong>{clock(door, lang)}</strong></p>}
-                {journey.via && <p className="muted small">{t('home.change', { station: shortName(journey.via) })}</p>}
-              </div>
-              {leave != null ? (
-                <p className="countdown leave" aria-label={leave === 0 ? t('home.leaveNow') : t('home.leaveIn', { n: leave })}>
-                  {leave === 0 ? <><span className="countdown-k">{t('home.leave')}</span><span className="countdown-now">{t('home.now')}</span></> : <><span className="countdown-k">{t('home.leaveLabel')}</span><span key={leave} className="mins-n">{leave}</span><span className="countdown-u">min</span></>}
-                </p>
-              ) : (
-                <p className="countdown" aria-label={wait === 0 ? t('home.now') : t('home.inMin', { n: wait })}>
-                  {wait === 0 ? <span className="countdown-now">{t('home.now')}</span> : <><span key={wait} className="mins-n">{wait}</span><span className="countdown-u">min</span></>}
-                </p>
-              )}
-            </div>
-          ) : journey ? (
-            <>
-              <p className="muted">{t('home.noLive', { n: minutesUntil(journey.arrive, journey.depart) })}</p>
-              {door && <p className="door">{t(journey.kind === 'work' ? 'home.doorWork' : 'home.doorHome')} <strong>{clock(door, lang)}</strong></p>}
-            </>
-          ) : (
-            <p className="muted">{t('home.noRoute')}</p>
-          )}
-          {Number(trip.walkTo) > 0 && (
-            <label className="check at-station">
-              <input type="checkbox" checked={atStation} onChange={e => setAtStation(e.target.checked)} />
-              <span>{t('home.atStation', { station: shortName(trip.from) })}</span>
-            </label>
-          )}
-        </div>
+        <JourneyTicket trip={trip} journey={journey} now={now} loading={feed.loading} walkTo={walkTo} door={door}
+          atStation={atStation} onAtStation={setAtStation} />
 
         <button className="send" type="button" onClick={() => send('eta')} disabled={!!sending}>
-          <span className="send-main">{sending === 'eta' ? t('home.opening') : t('home.send')}</span>
-          <span className="send-sub">{to.channel === 'share' ? t('home.toShare', { who }) : t('home.to', { who, channel })}</span>
+          <span className="send-icon"><Icon name={sending === 'eta' ? 'check' : 'send'} size={26} stroke={2.2} /></span>
+          <span className="send-text">
+            <span className="send-main">{sending === 'eta' ? t('home.opening') : t('home.send')}</span>
+            <span className="send-sub">{to.channel === 'share' ? t('home.toShare', { who }) : t('home.to', { who, channel })}</span>
+          </span>
+          <Avatar name={to.name || to.phone} size={38} />
         </button>
 
         {contacts.length > 1 && (
           <div className="to-pick" role="radiogroup" aria-label={t('home.sendTo')}>
-            <span className="muted small" aria-hidden="true">{t('home.sendTo')}</span>
             {contacts.map(c => (
               <button key={c.id} type="button" role="radio" aria-checked={c.id === to.id} onClick={() => setToId(c.id)}>
-                {c.name || c.phone}
+                <Avatar name={c.name || c.phone} size={26} />
+                <span>{c.name || c.phone}</span>
               </button>
             ))}
           </div>
         )}
 
-        <div className="chips" role="group" aria-label={t('home.quick')}>
-          {CHIPS.map(kind => (
-            <button key={kind} type="button" onClick={() => send(kind)} disabled={!!sending}>{t(`chip.${kind}`)}</button>
-          ))}
-        </div>
+        <h2 className="section-title">{t('home.quick')}</h2>
+        <QuickTiles onSend={send} disabled={!!sending} sent={sending} />
       </div>
 
       <aside className="home-side">
         <div className="card">
           <h2 className="card-title">{t('home.nextTrains', { station: shortName(trip.to) })}</h2>
           {feed.loading ? <Skeleton lines={3} /> : upcoming.length ? (
-            <ul className="trains">{upcoming.map(x => <TrainRow key={`${x.headSign}${x.depart}`} train={x} now={now} dim={x.depart < earliest - 30000} />)}</ul>
+            <ul className="trains">{upcoming.map((x, i) => <TrainRow key={`${x.headSign}${x.depart}`} train={x} now={now} first={i === 0} dim={x.depart < earliest - 30000} />)}</ul>
           ) : <p className="muted small">{t('home.noTrains')}</p>}
         </div>
         <p className="muted small center tip">{t('home.tip')}</p>
